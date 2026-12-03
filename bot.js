@@ -1,6 +1,6 @@
 const {Jimp} = require('jimp');
 // FROZEN_BATCH3_BLOCK8 - DO NOT EDIT: listsudo, block, unblock, ban, unban, save, chatbot ✅
-try{globalThis.BOT_START=require("fs").existsSync("uptime.json")?Number(require("fs").readFileSync("uptime.json","utf8")):Date.now();}catch(e){globalThis.BOT_START=Date.now();}
+globalThis.BOT_START=Date.now();
 
 global.afkMap = global.afkMap || new Map(); global.afkCooldown = global.afkCooldown || {};
 try{ const _fs2=require('fs'); if(_fs2.existsSync('afk.json')){ for(let [k,v] of Object.entries(JSON.parse(_fs2.readFileSync('afk.json','utf8')))) global.afkMap.set(k,v); } }catch(e){}
@@ -30,8 +30,7 @@ const REAL_OWNER='254745325645';
 const {default:makeWASocket,useMultiFileAuthState,fetchLatestBaileysVersion,DisconnectReason,USyncQuery,USyncUser,downloadMediaMessage}=require('@whiskeysockets/baileys');
 let _delCache = new Map(); // GOLDEN NINJA antidelete cache: id -> {text,sender,jid,time}
 const fs=require('fs'); process.on('uncaughtException', e=>console.log('CAUGHT CRASH, NOT DYING:', e.message)); process.on('unhandledRejection', e=>console.log('CAUGHT REJECT:', e?.message)); const yts=require('yt-search'); const ytdl=require('@distube/ytdl-core');
-let startTime;
-try{ startTime=Number(fs.readFileSync('start.json','utf8')); if(!startTime) throw 0; }catch{ startTime=Date.now(); fs.writeFileSync('start.json', String(startTime)); };
+let startTime=Date.now(); globalThis.BOT_START=Date.now();
 let settings={prefix:'.',mode:'public',coins:{},ANTIBOT_GROUPS:[],ANTILINK_GROUPS:[],ANTITAG_GROUPS:[],BADWORD_GROUPS:[],SPAM_GROUPS:[],WELCOME_GROUPS:[],GOODBYE_GROUPS:[],SLOWMODE_GROUPS:{}};
 
 // STABLE LOAD ALL - reload every toggle from settings.json
@@ -99,7 +98,7 @@ const cleanNum=(s)=>s.replace(/[^0-9]/g,'').replace(/^0/,'254');
 function runtime(){ const s=Math.floor(process.uptime()); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60; return `${h}h ${m}m ${sec}s`; }
 async function start(){
  const {version}=await fetchLatestBaileysVersion();
- const {state,saveCreds}=await useMultiFileAuthState('/data/data/com.termux/files/home/spenix-bot/auth');
+ const {state,saveCreds}=await useMultiFileAuthState('/data/data/com.termux/files/home/spenix-bot-test/auth');
  const sock=makeWASocket({logger: require('pino')({level:'silent'}),version,auth:state,printQRInTerminal:true,browser:['Ubuntu','Chrome','131.0.6778.0'],connectTimeoutMs: 60000, keepAliveIntervalMs:5000,syncFullHistory:false,markOnlineOnConnect:true});
  sock.ev.on('creds.update',saveCreds);
     // PAIRING ONLY - TEMP FOR NEW NUMBER
@@ -136,10 +135,10 @@ try{ let _u=arguments[0]||{}; if(_u.action==='add' && globalThis.ANTIBOT_GROUPS 
       const num=String(user).split('@')[0];
       const mention='@'+num;
       if (action==='add') {
-        await sock.sendMessage(id,{text:`╔═══════════════╗\n  ⚜️ EMPIRE COMMAND 👑\n╠───────────────╣\n║ WELCOME\n╠───────────────╣\n║ ║ ★ 👑 WELCOME WARRIOR 👑 ★\n║ ║\n║ ║ ★ Hello ${mention} ★\n║ ║ ★ Welcome To ${groupName} ★\n║ ║\n║ ║ 💬 Type .menu To Unlock The Kingdom\n║ ║\n║ ║ ⚡ GOLDEN NINJA V2\n╚═══════════════╝`,mentions:[user]});
+        await sock.sendMessage(id,{text:`╔═══════════════╗\n  🤖 GOLDEN NINJA ☆\n╠───────────────╣\n║ WELCOME\n╠───────────────╣\n║ ║ ★ 👑 WELCOME WARRIOR 👑 ★\n║ ║\n║ ║ ★ Hello ${mention} ★\n║ ║ ★ Welcome To ${groupName} ★\n║ ║\n║ ║ 💬 Type .menu To Unlock The Kingdom\n║ ║\n║ ║ ⚡ GOLDEN NINJA V2\n╚═══════════════╝`,mentions:[user]});
       }
       if (action==='remove') {
-        await sock.sendMessage(id,{text:`╔═══════════════╗\n  ⚜️ EMPIRE COMMAND 👑\n╠───────────────╣\n║ GOODBYE\n╠───────────────╣\n║ ║ ★ 👑 GOODBYE WARRIOR 👑 ★\n║ ║\n║ ║ ★ ${mention} Left ${groupName} ★\n║ ║ ★ We Will Miss You ★\n║ ║\n║ ║ ⚡ GOLDEN NINJA V2\n╚═══════════════╝`,mentions:[user]});
+        await sock.sendMessage(id,{text:`╔═══════════════╗\n  🤖 GOLDEN NINJA ☆\n╠───────────────╣\n║ GOODBYE\n╠───────────────╣\n║ ║ ★ 👑 GOODBYE WARRIOR 👑 ★\n║ ║\n║ ║ ★ ${mention} Left ${groupName} ★\n║ ║ ★ We Will Miss You ★\n║ ║\n║ ║ ⚡ GOLDEN NINJA V2\n╚═══════════════╝`,mentions:[user]});
       }
     }
   } catch(e){ console.log('welcome error',e.message) }
@@ -1051,55 +1050,55 @@ Unmute the group. Everyone can send again. Back to normal bro. 🥷
 // BATCH1 END
 
 const GROUPCARDS = {
-  add: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .add\\n║\\n║ Usage:\\n║ .add 2547XXXXXXXX\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  kick: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .kick\\n║\\n║ Usage:\\n║ .kick @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  kickall: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .kickall\\n║\\n║ Usage:\\n║ .kickall (owner only)\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  promote: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .promote\\n║\\n║ Usage:\\n║ .promote @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  demote: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .demote\\n║\\n║ Usage:\\n║ .demote @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  mute: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .mute\\n║\\n║ Usage:\\n║ .mute\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  unmute: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .unmute\\n║\\n║ Usage:\\n║ .unmute\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  lockgroup: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .lockgroup\\n║\\n║ Usage:\\n║ .lockgroup\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  unlockgroup: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .unlockgroup\\n║\\n║ Usage:\\n║ .unlockgroup\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  revoke: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .revoke\\n║\\n║ Usage:\\n║ .revoke\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  grouplink: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .grouplink\\n║\\n║ Usage:\\n║ .grouplink\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  setname: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .setname\\n║\\n║ Usage:\\n║ .setname New Name\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  setdesc: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .setdesc\\n║\\n║ Usage:\\n║ .setdesc New desc\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  setgcpp: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .setgcpp\\n║\\n║ Usage:\\n║ .setgcpp (reply to image)\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  gcstatus: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .gcstatus\\n║\\n║ Usage:\\n║ .gcstatus\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  newgroup: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .newgroup\\n║\\n║ Usage:\\n║ .newgroup Name | 2547...\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  leavegc: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .leavegc\\n║\\n║ Usage:\\n║ .leavegc\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  groupinfo: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .groupinfo\\n║\\n║ Usage:\\n║ .groupinfo\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  staff: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .staff\\n║\\n║ Usage:\\n║ .staff\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  jid: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .jid\\n║\\n║ Usage:\\n║ .jid\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  tagall: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .tagall\\n║\\n║ Usage:\\n║ .tagall Hello\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  tag: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .tag\\n║\\n║ Usage:\\n║ .tag Hello\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  hidetag: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .hidetag\\n║\\n║ Usage:\\n║ .hidetag Hello\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  tagadmins: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .tagadmins\\n║\\n║ Usage:\\n║ .tagadmins Hello\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  online: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .online\\n║\\n║ Usage:\\n║ .online\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  onlineusers: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .onlineusers\\n║\\n║ Usage:\\n║ .onlineusers\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  onlineadmins: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .onlineadmins\\n║\\n║ Usage:\\n║ .onlineadmins\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  welcome: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .welcome\\n║\\n║ Usage:\\n║ .welcome on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  goodbye: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .goodbye\\n║\\n║ Usage:\\n║ .goodbye on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  rules: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .rules\\n║\\n║ Usage:\\n║ .rules\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  poll: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .poll\\n║\\n║ Usage:\\n║ .poll Question | Opt1 | Opt2\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  afk: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .afk\\n║\\n║ Usage:\\n║ .afk reason\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  antilink: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .antilink\\n║\\n║ Usage:\\n║ .antilink on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  antitag: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .antitag\\n║\\n║ Usage:\\n║ .antitag on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  antibot: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .antibot\\n║\\n║ Usage:\\n║ .antibot on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  antibadword: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .antibadword\\n║\\n║ Usage:\\n║ .antibadword on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  antispam: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .antispam\\n║\\n║ Usage:\\n║ .antispam on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  slowmode: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .slowmode\\n║\\n║ Usage:\\n║ .slowmode 10s\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  warn: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .warn\\n║\\n║ Usage:\\n║ .warn @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  warnings: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .warnings\\n║\\n║ Usage:\\n║ .warnings @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  enable: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .enable\\n║\\n║ Usage:\\n║ .enable welcome\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  disable: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .disable\\n║\\n║ Usage:\\n║ .disable welcome\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  acceptall: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .acceptall\\n║\\n║ Usage:\\n║ .acceptall\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  rejectall: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .rejectall\\n║\\n║ Usage:\\n║ .rejectall\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  listrequest: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .listrequest\\n║\\n║ Usage:\\n║ .listrequest\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  linkinfo: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .linkinfo\\n║\\n║ Usage:\\n║ .linkinfo\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  checkwarn: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .checkwarn\\n║\\n║ Usage:\\n║ .checkwarn @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  resetwarn: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .resetwarn\\n║\\n║ Usage:\\n║ .resetwarn @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  tagnotadmin: '╔═══════════════╗\\n  ⚜️ EMPIRE COMMAND 👑\\n╠───────────────╣\\n║ ◆ .tagnotadmin\\n║\\n║ Usage:\\n║ .tagnotadmin Hello\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  add: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .add\\n║\\n║ Usage:\\n║ .add 2547XXXXXXXX\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  kick: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .kick\\n║\\n║ Usage:\\n║ .kick @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  kickall: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .kickall\\n║\\n║ Usage:\\n║ .kickall (owner only)\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  promote: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .promote\\n║\\n║ Usage:\\n║ .promote @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  demote: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .demote\\n║\\n║ Usage:\\n║ .demote @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  mute: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .mute\\n║\\n║ Usage:\\n║ .mute\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  unmute: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .unmute\\n║\\n║ Usage:\\n║ .unmute\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  lockgroup: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .lockgroup\\n║\\n║ Usage:\\n║ .lockgroup\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  unlockgroup: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .unlockgroup\\n║\\n║ Usage:\\n║ .unlockgroup\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  revoke: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .revoke\\n║\\n║ Usage:\\n║ .revoke\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  grouplink: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .grouplink\\n║\\n║ Usage:\\n║ .grouplink\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  setname: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .setname\\n║\\n║ Usage:\\n║ .setname New Name\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  setdesc: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .setdesc\\n║\\n║ Usage:\\n║ .setdesc New desc\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  setgcpp: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .setgcpp\\n║\\n║ Usage:\\n║ .setgcpp (reply to image)\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  gcstatus: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .gcstatus\\n║\\n║ Usage:\\n║ .gcstatus\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  newgroup: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .newgroup\\n║\\n║ Usage:\\n║ .newgroup Name | 2547...\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  leavegc: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .leavegc\\n║\\n║ Usage:\\n║ .leavegc\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  groupinfo: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .groupinfo\\n║\\n║ Usage:\\n║ .groupinfo\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  staff: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .staff\\n║\\n║ Usage:\\n║ .staff\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  jid: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .jid\\n║\\n║ Usage:\\n║ .jid\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  tagall: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .tagall\\n║\\n║ Usage:\\n║ .tagall Hello\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  tag: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .tag\\n║\\n║ Usage:\\n║ .tag Hello\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  hidetag: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .hidetag\\n║\\n║ Usage:\\n║ .hidetag Hello\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  tagadmins: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .tagadmins\\n║\\n║ Usage:\\n║ .tagadmins Hello\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  online: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .online\\n║\\n║ Usage:\\n║ .online\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  onlineusers: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .onlineusers\\n║\\n║ Usage:\\n║ .onlineusers\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  onlineadmins: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .onlineadmins\\n║\\n║ Usage:\\n║ .onlineadmins\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  welcome: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .welcome\\n║\\n║ Usage:\\n║ .welcome on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  goodbye: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .goodbye\\n║\\n║ Usage:\\n║ .goodbye on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  rules: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .rules\\n║\\n║ Usage:\\n║ .rules\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  poll: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .poll\\n║\\n║ Usage:\\n║ .poll Question | Opt1 | Opt2\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  afk: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .afk\\n║\\n║ Usage:\\n║ .afk reason\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  antilink: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .antilink\\n║\\n║ Usage:\\n║ .antilink on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  antitag: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .antitag\\n║\\n║ Usage:\\n║ .antitag on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  antibot: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .antibot\\n║\\n║ Usage:\\n║ .antibot on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  antibadword: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .antibadword\\n║\\n║ Usage:\\n║ .antibadword on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  antispam: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .antispam\\n║\\n║ Usage:\\n║ .antispam on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  slowmode: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .slowmode\\n║\\n║ Usage:\\n║ .slowmode 10s\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  warn: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .warn\\n║\\n║ Usage:\\n║ .warn @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  warnings: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .warnings\\n║\\n║ Usage:\\n║ .warnings @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  enable: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .enable\\n║\\n║ Usage:\\n║ .enable welcome\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  disable: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .disable\\n║\\n║ Usage:\\n║ .disable welcome\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  acceptall: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .acceptall\\n║\\n║ Usage:\\n║ .acceptall\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  rejectall: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .rejectall\\n║\\n║ Usage:\\n║ .rejectall\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  listrequest: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .listrequest\\n║\\n║ Usage:\\n║ .listrequest\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  linkinfo: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .linkinfo\\n║\\n║ Usage:\\n║ .linkinfo\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  checkwarn: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .checkwarn\\n║\\n║ Usage:\\n║ .checkwarn @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  resetwarn: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .resetwarn\\n║\\n║ Usage:\\n║ .resetwarn @user\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  tagnotadmin: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .tagnotadmin\\n║\\n║ Usage:\\n║ .tagnotadmin Hello\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
 };
 // GROUPCARDS END
 
@@ -1156,18 +1155,17 @@ try{
 
 // ===== EMPIRE CARD HELPER =====
 function empireCard(title, lines){
-  const _isAfkReply = lines.join(' ').includes('is AFK');
-  const who = typeof sender!=='undefined'? String(sender).split('@')[0] : 'Unknown';
-  const grp = typeof from!=='undefined'? String(from) : '';
-  const time = new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'});
-  let body = '╔═══════════════╗\n  ⚜️ EMPIRE COMMAND 👑\n╠───────────────╣\n';
-  body += '║ '+title+'\n';
-  body += '╠───────────────╣\n';
-  for(const l of lines) body += '║ '+l+'\n';
-  body += '║ 👤 By: @'+who+'\n';
-  body += '║ 🕒 '+time+'\n';
-  body += '╚═══════════════╝';
-  return {text: body, mentions: _isAfkReply ? [typeof sender!=='undefined'?sender:null, '105106993356898@lid'].filter(Boolean) : [typeof sender!=='undefined'?sender:null].filter(Boolean)};
+  try{
+    let t = String(title||'GOLDEN NINJA').toUpperCase().replace(/[╔╗╚╝═║╠╣☆★]/g,'').trim();
+    let arr = Array.isArray(lines)? lines : [String(lines||'')];
+    let body = arr.map(l=>{
+      let x = String(l||'').replace(/^\s*║\s*/,'').replace(/\s*║\s*$/,'').trim();
+      x = x.replace(/\s*★\s*$/,'').replace(/\s*☆\s*$/,'');
+      if(!x) return '║ ☆';
+      return '║ '+x+' ☆';
+    }).join('\n');
+    return {text: '╔═══════════════☆\n☆  🤖 '+t+' ☆\n╠═══════════════☆\n'+body+'\n╚═══════════════☆'};
+  }catch(e){ return {text: String(title)+'\n'+String(lines)}; }
 }
 async function getTargetUser(q, msg){
   // quoted / tagged / number
