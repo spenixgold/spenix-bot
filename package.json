@@ -1,0 +1,43 @@
+{
+  "name": "spenix-bot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "bot.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node bot.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@distube/ytdl-core": "^5.2.1",
+    "@img/sharp-wasm32": "^0.35.5",
+    "@mrnima/facebook-downloader": "^0.0.1-security",
+    "@mrnima/tiktok-downloader": "^0.0.1-security",
+    "@vreden/youtube_scraper": "^1.2.9",
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
+    "axios": "^1.21.1",
+    "dotenv": "^18.0.10",
+    "ffmpeg-static": "^5.3.0",
+    "instagram-url-direct": "^2.0.7",
+    "jimp": "^1.7.0",
+    "link-preview-js": "^3.2.0",
+    "mediafire-dl": "^1.2.0",
+    "pm2": "^7.1.2",
+    "puppeteer-core": "^25.19.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.5",
+    "spotify-url-info": "^3.3.3",
+    "undici": "^6.29.1",
+    "wa-sticker-formatter": "^5.0.0",
+    "youtubei.js": "^18.3.0",
+    "yt-search": "^2.13.1"
+  },
+  "allowScripts": {
+    "protobufjs@7.6.6": true,
+    "@whiskeysockets/baileys@7.0.0-rc14": true
+  },
+  "devDependencies": {
+    "patch-package": "^8.0.1"
+  }
+}
