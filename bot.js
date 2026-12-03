@@ -3180,6 +3180,35 @@ if(cmd === 'tagnoadmin' || cmd === 'tagnoadmins'){
   const card = empireCard('TAG NO-ADMIN', ['Tagged '+noAdmins.length+' non-admins','Reason: '+reason,'+2 WARNINGS each', list]);
   return await sock.sendMessage(from, { text: card.text, mentions: [...mentions, sender] }, { quoted: msg });
 }
+    
+    // === SPENIX FIX: BLOCK ===
+    if(['block','unblock','blocklist'].includes(cmd)){
+      if(!m.key.fromMe) return reply('Sorry bro, only Boss can block people. 👑');
+      if(cmd==='blocklist'){
+        try{
+          const list = await sock.fetchBlocklist();
+          return reply('🚫 BLOCKED LIST\n\nYou blocked '+list.length+' people.\n\n'+(list.length ? list.map(x=>'➤ '+x.split('@')[0]).join('\n') : 'Nobody yet.'));
+        }catch(e){ return reply('❌ Blocklist failed: '+(e.message||e)); }
+      }
+      let target = null;
+      try{
+        const ctx = m.message?.extendedTextMessage?.contextInfo || {};
+        if(ctx.participant) target = ctx.participant;
+        else if(ctx.mentionedJid?.length) target = ctx.mentionedJid[0];
+      }catch{}
+      if(!target && args[0]){
+        let num = args[0].replace(/[^0-9]/g,'');
+        if(num.startsWith('0')) num = '254'+num.slice(1);
+        if(num) target = num+'@s.whatsapp.net';
+      }
+      if(!target && from && from.endsWith('@s.whatsapp.net')) target = from;
+      if(!target) return reply('🚫 WHO DO I BLOCK?\nReply + .block OR .block @user OR .block 2547XXXXXXXX');
+      try{
+        await sock.updateBlockStatus(target, cmd==='unblock' ? 'unblock' : 'block');
+        return reply(cmd==='unblock' ? '✅ UNBLOCKED: '+target.split('@')[0] : '🚫 BLOCKED: '+target.split('@')[0]+' 🥷');
+      }catch(e){ return reply('❌ Block failed: '+(e.message||e)); }
+    }
+
     if(raw.startsWith(settings.prefix)) return reply('❌ Not found. Type menu');
  
 
