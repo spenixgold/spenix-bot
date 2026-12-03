@@ -1,6 +1,6 @@
 const {Jimp} = require('jimp');
 // FROZEN_BATCH3_BLOCK8 - DO NOT EDIT: listsudo, block, unblock, ban, unban, save, chatbot ✅
-globalThis.BOT_START=Date.now();
+globalThis.BOT_START = (()=>{try{const fs=require('fs'); if(fs.existsSync('bot_start.json')){let v=Number(fs.readFileSync('bot_start.json','utf8')); if(v) return v;} let n=Date.now(); fs.writeFileSync('bot_start.json', String(n)); return n;}catch(e){return Date.now();}})();
 
 global.afkMap = global.afkMap || new Map(); global.afkCooldown = global.afkCooldown || {};
 try{ const _fs2=require('fs'); if(_fs2.existsSync('afk.json')){ for(let [k,v] of Object.entries(JSON.parse(_fs2.readFileSync('afk.json','utf8')))) global.afkMap.set(k,v); } }catch(e){}
@@ -30,7 +30,7 @@ const REAL_OWNER='254745325645';
 const {default:makeWASocket,useMultiFileAuthState,fetchLatestBaileysVersion,DisconnectReason,USyncQuery,USyncUser,downloadMediaMessage}=require('@whiskeysockets/baileys');
 let _delCache = new Map(); // GOLDEN NINJA antidelete cache: id -> {text,sender,jid,time}
 const fs=require('fs'); process.on('uncaughtException', e=>console.log('CAUGHT CRASH, NOT DYING:', e.message)); process.on('unhandledRejection', e=>console.log('CAUGHT REJECT:', e?.message)); const yts=require('yt-search'); const ytdl=require('@distube/ytdl-core');
-let startTime=Date.now(); globalThis.BOT_START=Date.now();
+let startTime=globalThis.BOT_START; globalThis.BOT_START = (()=>{try{const fs=require('fs'); if(fs.existsSync('bot_start.json')){let v=Number(fs.readFileSync('bot_start.json','utf8')); if(v) return v;} let n=Date.now(); fs.writeFileSync('bot_start.json', String(n)); return n;}catch(e){return Date.now();}})();
 let settings={prefix:'.',mode:'public',coins:{},ANTIBOT_GROUPS:[],ANTILINK_GROUPS:[],ANTITAG_GROUPS:[],BADWORD_GROUPS:[],SPAM_GROUPS:[],WELCOME_GROUPS:[],GOODBYE_GROUPS:[],SLOWMODE_GROUPS:{}};
 
 // STABLE LOAD ALL - reload every toggle from settings.json
@@ -95,7 +95,7 @@ setInterval(()=>{ try{ settings.chatbotOn=globalThis.chatbotOn; settings.SHOP=SH
 
 const uptime=()=>{let s=Math.floor((Date.now() - globalThis.BOT_START)/1000);return `${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`};
 const cleanNum=(s)=>s.replace(/[^0-9]/g,'').replace(/^0/,'254');
-function runtime(){ const s=Math.floor(process.uptime()); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60; return `${h}h ${m}m ${sec}s`; }
+function runtime(){ const s=Math.floor((Date.now() - globalThis.BOT_START)/1000); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60; return `${h}h ${m}m ${sec}s`; }
 async function start(){
  const {version}=await fetchLatestBaileysVersion();
  const {state,saveCreds}=await useMultiFileAuthState('/data/data/com.termux/files/home/spenix-bot-test/auth');
@@ -3093,7 +3093,7 @@ if(cmd==='mode') return reply('MODE - '+settings.mode);
 
   if(cmd==='getdp'){ const jid = m.mentionedJid?.[0] || m.quoted?.sender || m.sender; try{ let url = await sock.profilePictureUrl(jid,'image'); await sock.sendMessage(from,{image:{url},caption:'*👤 DP* for @'+jid.split('@')[0]},{quoted:undefined,mentions:[jid]}); }catch{ await sock.sendMessage(from,{text:'❌ No DP found'},); } return; }
   if(cmd==='rvo'||cmd==='vv'){ const q=m.quoted; if(!q) return sock.sendMessage(from,{text:'Reply to a view-once message'}, ); try{ let msg = await sock.loadMessage(q.id); await sock.sendMessage(from,{text:'✅ View-once opened'},); }catch{ await sock.sendMessage(from,{text:'❌ Could not open view-once'},); } return; }
-  if(cmd==='stats'){ const up = process.uptime(); await sock.sendMessage(from,{text:`*📊 NINJA STATS*\n\n👥 Groups: ${(await sock.groupFetchAllParticipating()).length || 'N/A'}\n⏱️ Uptime: ${Math.floor(up/3600)}h ${Math.floor((up%3600)/60)}m\n💾 RAM: ${(process.memoryUsage().heapUsed/1024/1024).toFixed(1)} MB`},); return; }
+  if(cmd==='stats'){ const up = ((Date.now() - globalThis.BOT_START)/1000); await sock.sendMessage(from,{text:`*📊 NINJA STATS*\n\n👥 Groups: ${(await sock.groupFetchAllParticipating()).length || 'N/A'}\n⏱️ Uptime: ${Math.floor(up/3600)}h ${Math.floor((up%3600)/60)}m\n💾 RAM: ${(process.memoryUsage().heapUsed/1024/1024).toFixed(1)} MB`},); return; }
   if(cmd==='resetsettings'){ await sock.sendMessage(from,{text:'✅ Settings reset to default\nPrefix: .\nMode: Public'},); return; }
   if(cmd==='listbanned'){ await sock.sendMessage(from,{text:'*🚫 Banned Users*\n'+(global.banned?.length?global.banned.map((x,i)=>`${i+1}. @${x.split('@')[0]}`).join('\n'):'None')},); return; }
   if(cmd==='checkban'){ const jid=m.mentionedJid?.[0]||m.quoted?.sender||m.sender; const banned = global.banned?.includes(jid); await sock.sendMessage(from,{text: banned?`🚫 @${jid.split('@')[0]} is BANNED`:`✅ @${jid.split('@')[0]} is NOT banned`},{quoted:undefined,mentions:[jid]}); return; }
@@ -3141,11 +3141,11 @@ if(cmd==='mode') return reply('MODE - '+settings.mode);
   if(cmd==='trt'){ cmd='tr'; }
   if(cmd==='password'){ const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%'; let pw=''; for(let i=0;i<12;i++) pw+=chars[Math.floor(Math.random()*chars.length)]; await sock.sendMessage(from,{text:`*🔐 Generated Password*\n\n\`${pw}\``},); return; }
   if(cmd==='donate'){ await sock.sendMessage(from,{text:'*💙 DONATE TO SPENIX GOLD*\n\nSupport GOLDEN NINJA development 🥷\n\nM-Pesa: Ask Owner\n★ DM Owner: .owner\n\nThank you Boss! 🙏'},); return; }
-  if(cmd==='menu' || cmd==='help' || cmd==='list'){ try{ let menuText = fs.readFileSync('menu.txt','utf8').trim(); {let _up=process.uptime(); let _h=Math.floor(_up/3600),_m=Math.floor((_up%3600)/60),_s=Math.floor(_up%60); menuText=menuText.replace(/Uptime:\s*[0-9hms ]+/i, 'Uptime: '+_h+'h '+_m+'m '+_s+'s');} if(fs.existsSync('./menu.jpg')){ try{ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }, {quoted: m}); }catch(_){ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }); } return; } return reply(menuText); }catch(e2){ return reply('🌪️🔥 SPENIX GOLD MENU 🔥🌪️\n.ping | .alive | .menu | .settings | .mode | .autobio | .anticall | .antidelete'); } }
+  if(cmd==='menu' || cmd==='help' || cmd==='list'){ try{ let menuText = fs.readFileSync('menu.txt','utf8').trim(); {let _up=((Date.now() - globalThis.BOT_START)/1000); let _h=Math.floor(_up/3600),_m=Math.floor((_up%3600)/60),_s=Math.floor(_up%60); menuText=menuText.replace(/Uptime:\s*[0-9hms ]+/i, 'Uptime: '+_h+'h '+_m+'m '+_s+'s');} if(fs.existsSync('./menu.jpg')){ try{ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }, {quoted: m}); }catch(_){ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }); } return; } return reply(menuText); }catch(e2){ return reply('🌪️🔥 SPENIX GOLD MENU 🔥🌪️\n.ping | .alive | .menu | .settings | .mode | .autobio | .anticall | .antidelete'); } }
 if(cmd==='bizhelp' || cmd==='businesshelp' || cmd==='biz'){ try{ let txt = fs.readFileSync('bizhelp.txt','utf8').trim(); return reply(txt); }catch(e){ return reply('Bizhelp file missing'); } } if(cmd==='status' || cmd==='botstatus'){
   let start = Date.now();
   let speed = Date.now() - start;
-  let up = process.uptime();
+  let up = ((Date.now() - globalThis.BOT_START)/1000);
   let h = Math.floor(up/3600), m = Math.floor((up%3600)/60), s = Math.floor(up%60);
   return reply(`┌── ★ STATUS ★ ──┐
 │ ★ ⚡ Bot: ACTIVE

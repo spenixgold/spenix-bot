@@ -5,3 +5,4 @@ auth_info_baileys/
 tmp/
 .env
 *.log
+bot_start.json
