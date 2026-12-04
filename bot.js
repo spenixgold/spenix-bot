@@ -35,7 +35,7 @@ let settings={prefix:'.',mode:'public',coins:{},ANTIBOT_GROUPS:[],ANTILINK_GROUP
 
 // STABLE LOAD ALL - reload every toggle from settings.json
 try{ globalThis.ANTILINK_GROUPS=new Set(settings.ANTILINK_GROUPS||[]); globalThis.ANTITAG_GROUPS=new Set(settings.ANTITAG_GROUPS||[]); globalThis.ANTIBOT_GROUPS=new Set(settings.ANTIBOT_GROUPS||[]); globalThis.BADWORD_GROUPS=new Set(settings.BADWORD_GROUPS||[]); globalThis.SPAM_GROUPS=new Set(settings.SPAM_GROUPS||[]); globalThis.WELCOME_GROUPS=new Set(settings.WELCOME_GROUPS||[]); globalThis.GOODBYE_GROUPS=new Set(settings.GOODBYE_GROUPS||[]); globalThis.SLOWMODE_GROUPS=settings.SLOWMODE_GROUPS||{}; }catch(e){}
-try{settings={...settings,...JSON.parse(fs.readFileSync('/data/data/com.termux/files/home/spenix-bot/settings.json','utf8'))}}catch{}
+try{settings={...settings,...JSON.parse(fs.readFileSync('settings.json','utf8'))}}catch{}
 
 // === SPENIX RULE ENGINE - REAL WARNS ===
 globalThis.NOSTICKER = {}; // groupId -> true/false
@@ -85,7 +85,7 @@ globalThis.addWarn = (gid,uid)=> { let k=gid+':'+uid; globalThis.WARN_DB[k]=(glo
 globalThis.clearWarns = (gid,uid)=> { let k=gid+':'+uid; delete globalThis.WARN_DB[k]; try{ settings.WARN_DB=globalThis.WARN_DB; try{saveSet();}catch(e){} saveSet(); }catch(e){} };
 globalThis.detectRule = (txt)=>{ txt=(txt||'').toLowerCase(); if(/porn|nude|sex|xxx|pornhub|onlyfans|nudes/.test(txt)) return 'adult'; if(/https?:\/\/|chat\.whatsapp\.com|t\.me\/|bit\.ly|free.*money|giveaway.*win|double.*money|betting|aviator/.test(txt)) return 'link'; if(/fuck|shit|bitch|bastard|idiot|stupid|mjinga|kuma|mkundu|ngombe|umbwa|malaya/.test(txt)) return 'insult'; if(/buy now|dm me.*price|selling|promo|advert|join my group|i sell/.test(txt)) return 'ads'; if(/raila|ruto|uda|azimio|kenya kwanza|election.*rigged|tribal|luo|kikuyu|kalenjin/.test(txt)) return 'politics'; if(/jesus.*fake|allah.*fake|mohammed.*fake|god.*stupid|church.*scam|pastor.*thief/.test(txt)) return 'religion'; if(/send me.*money|please.*airtime|nipe.*pesa|begging|help me.*m-pesa|tuma.*ksh/.test(txt)) return 'begging'; return null; };
 
-const saveSet=()=>fs.writeFileSync('/data/data/com.termux/files/home/spenix-bot/settings.json',JSON.stringify(settings));
+const saveSet=()=>fs.writeFileSync('settings.json',JSON.stringify(settings));
 // PERSIST ALL - chatbot, shop, shop_open survive restart
 if(settings.chatbotOn===undefined) settings.chatbotOn=true;
 globalThis.chatbotOn=settings.chatbotOn;
@@ -98,7 +98,7 @@ const cleanNum=(s)=>s.replace(/[^0-9]/g,'').replace(/^0/,'254');
 function runtime(){ const s=Math.floor((Date.now() - globalThis.BOT_START)/1000); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60; return `${h}h ${m}m ${sec}s`; }
 async function start(){
  const {version}=await fetchLatestBaileysVersion();
- const {state,saveCreds}=await useMultiFileAuthState('/data/data/com.termux/files/home/spenix-bot/auth');
+ const {state,saveCreds}=await useMultiFileAuthState('/data/data/com.termux/files/home/spenix-bot-test/auth');
  const sock=makeWASocket({logger: require('pino')({level:'silent'}),version,auth:state,printQRInTerminal:true,browser:['Ubuntu','Chrome','131.0.6778.0'],connectTimeoutMs: 60000, keepAliveIntervalMs:5000,syncFullHistory:false,markOnlineOnConnect:true});
  sock.ev.on('creds.update',saveCreds);
     // PAIRING ONLY - TEMP FOR NEW NUMBER
@@ -242,14 +242,15 @@ try{ for(let _mm of (messages||[])){ let _snd=_mm.key?.participant||_mm.key?.rem
   try{ for(const mm of (messages||[])){ if(mm.key && mm.key.id){ let t = mm.message?.conversation || mm.message?.extendedTextMessage?.text || mm.message?.imageMessage?.caption || mm.message?.videoMessage?.caption || ''; if(t) _delCache.set(mm.key.id, {text:t, sender: mm.key.participant||mm.key.remoteJid, jid: mm.key.remoteJid, time: new Date().toLocaleString()}); if(_delCache.size>500){ let k=_delCache.keys().next().value; _delCache.delete(k); } } } }catch(e){}
   const m=messages[0]; console.log('MSG IN:', m.key?.remoteJid, m.key?.fromMe); if(!m.message) return; // ALLOW fromMe so owner can test from bot phone
   let raw=(m.message.conversation||m.message.extendedTextMessage?.text||m.message.imageMessage?.caption||m.message.videoMessage?.caption||'').trim(); if(!raw) return;
-  const from=m.key.remoteJid; const isGroup=from.endsWith('@g.us');
+  if(m.key.fromMe && !raw.startsWith('.')) return; // ignore own bot replies
+const from=m.key.remoteJid; const isGroup=from.endsWith('@g.us');
   const sender=m.key.participant||m.key.remoteJid; let replyTo = m.key?.remoteJidAlt || (m.key?.participantAlt) || from; if(String(replyTo).includes('105106993356898')) replyTo = '254745325645@s.whatsapp.net'; const reply = async (text) => { try{ 
-    if(settings.autorecording === 'ON') { 
+    if(false && settings.autorecording === 'ON') { 
         try { await sock.sendPresenceUpdate('recording', from); await new Promise(r=>setTimeout(r, 1500)); } catch(e){} 
-    } else if(settings.autotyping === 'ON') { 
+    } else if(false && settings.autotyping === 'ON') { 
         try { await sock.sendPresenceUpdate('composing', from); await new Promise(r=>setTimeout(r, 1500)); } catch(e){} 
     } if(typeof text==='string' && !text.startsWith('╔') && !text.startsWith('```') && !text.includes('EMPIRE COMMAND')){ const _lines=text.split('\n').slice(0,12); try{ text=empireCard('GOLDEN NINJA', _lines).text; }catch{} } }catch{} const card = { text };
-  try{ return await sock.sendMessage(from, card); }catch(e){ console.log('REPLY FAIL:', e.message); return await sock.sendMessage(from, card); }
+  for(let _try=0;_try<3;_try++){ try{ return await sock.sendMessage(from, card); }catch(e){ console.log('REPLY FAIL try'+_try+':', e.message); if(_try<2) await new Promise(r=>setTimeout(r,2000)); else return null; } }
 }; // QUOTED ON - with fallback
 const OWNER_LID = '105106993356898';
 
@@ -3137,6 +3138,33 @@ if(cmd==='mode') return reply('MODE - '+settings.mode);
   if(cmd==='ppwa'){ cmd='getpp'; }
   if(cmd==='pin'){ cmd='pinterest'; }
   if(cmd==='igstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .igstalk <username>'},); await sock.sendMessage(from,{text:`📸 IG Stalk: @${args[0]}\nFetching profile...`},); return; }
+if(cmd==='gitstalk'){ if(!args.length) return reply('Use: .gitstalk <username>'); try{ const r=await fetch(`https://api.github.com/users/${args[0]}`,{headers:{'User-Agent':'SPENIX-GOLD-BOT','Accept':'application/vnd.github.v3+json'}}); const j=await r.json(); if(j.message==='Not Found') return reply('❌ GitHub user not found'); return reply(`🐙 GitHub: @${j.login}\nName: ${j.name||'-'}\nBio: ${j.bio||'-'}\nRepos: ${j.public_repos} | Followers: ${j.followers}\nLink: ${j.html_url}`); }catch(e){ return reply('❌ GitHub API failed'); } }
+if(cmd==='npmstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .npmstalk <package>'});
+try{ const r=await fetch(`https://registry.npmjs.org/${args[0]}`,{headers:{'User-Agent':'SPENIX-GOLD-BOT'}}); const j=await r.json();
+if(j.error) return sock.sendMessage(from,{text:'❌ Package not found'});
+const v=j['dist-tags'].latest; return sock.sendMessage(from,{text:`📦 NPM: ${j.name}\nVersion: ${v}\nDesc: ${j.description||'-'}\nLink: https://npmjs.com/package/${j.name}`}); }catch(e){ return sock.sendMessage(from,{text:'❌ NPM failed'}); } }
+
+if(cmd==='wastalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .wastalk <number>'});
+let num=args[0].replace(/[^0-9]/g,''); let jid=num+'@s.whatsapp.net';
+try{ let pp=await sock.profilePictureUrl(jid,'image').catch(()=>null);
+let st=await sock.fetchStatus(jid).catch(()=>null);
+return sock.sendMessage(from,{image:{url:pp||'https://i.imgur.com/2xQ9Q.png'},caption:`👁️ WA Stalk: +${num}\nAbout: ${st?.status||'No about / private'}\nOn WhatsApp: Yes`}); }catch(e){ return sock.sendMessage(from,{text:'❌ Not on WhatsApp / private'}); } }
+
+if(cmd==='numberstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .numberstalk <number>'});
+let n=args[0].replace(/[^0-9]/g,''); let cc=n.startsWith('254')?'Kenya 🇰🇪':n.startsWith('256')?'Uganda':n.startsWith('255')?'Tanzania':'Unknown';
+return sock.sendMessage(from,{text:`📞 NumberStalk: +${n}\nCountry Guess: ${cc}\nLength: ${n.length} digits\nNote: Public format check only`}); }
+
+if(cmd==='fbstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .fbstalk <username>'});
+return sock.sendMessage(from,{text:`📘 FB Stalk: ${args[0]}\nLink: https://facebook.com/${args[0]}\nNote: Only public profile`}); }
+
+if(cmd==='tgstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .tgstalk <@user>'});
+return sock.sendMessage(from,{text:`✈️ TG Stalk: ${args[0]}\nLink: https://t.me/${args[0].replace('@','')}`}); }
+
+if(cmd==='twstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .twstalk <@user>'});
+return sock.sendMessage(from,{text:`🐦 X Stalk: ${args[0]}\nLink: https://x.com/${args[0].replace('@','')}`}); }
+
+if(cmd==='ttstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .ttstalk <@user>'});
+return sock.sendMessage(from,{text:`🎵 TT Stalk: ${args[0]}\nLink: https://tiktok.com/@${args[0].replace('@','')}`}); }
   if(cmd==='idch'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .idch <channel link>'},); await sock.sendMessage(from,{text:`📢 Channel ID for:\n${args[0]}`},); return; }
   if(cmd==='trt'){ cmd='tr'; }
   if(cmd==='password'){ const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%'; let pw=''; for(let i=0;i<12;i++) pw+=chars[Math.floor(Math.random()*chars.length)]; await sock.sendMessage(from,{text:`*🔐 Generated Password*\n\n\`${pw}\``},); return; }
