@@ -1,6 +1,6 @@
 const {Jimp} = require('jimp');
 // FROZEN_BATCH3_BLOCK8 - DO NOT EDIT: listsudo, block, unblock, ban, unban, save, chatbot ✅
-globalThis.BOT_START=Date.now();
+globalThis.BOT_START = (()=>{try{const fs=require('fs'); if(fs.existsSync('bot_start.json')){let v=Number(fs.readFileSync('bot_start.json','utf8')); if(v) return v;} let n=Date.now(); fs.writeFileSync('bot_start.json', String(n)); return n;}catch(e){return Date.now();}})();
 
 global.afkMap = global.afkMap || new Map(); global.afkCooldown = global.afkCooldown || {};
 try{ const _fs2=require('fs'); if(_fs2.existsSync('afk.json')){ for(let [k,v] of Object.entries(JSON.parse(_fs2.readFileSync('afk.json','utf8')))) global.afkMap.set(k,v); } }catch(e){}
@@ -30,12 +30,12 @@ const REAL_OWNER='254745325645';
 const {default:makeWASocket,useMultiFileAuthState,fetchLatestBaileysVersion,DisconnectReason,USyncQuery,USyncUser,downloadMediaMessage}=require('@whiskeysockets/baileys');
 let _delCache = new Map(); // GOLDEN NINJA antidelete cache: id -> {text,sender,jid,time}
 const fs=require('fs'); process.on('uncaughtException', e=>console.log('CAUGHT CRASH, NOT DYING:', e.message)); process.on('unhandledRejection', e=>console.log('CAUGHT REJECT:', e?.message)); const yts=require('yt-search'); const ytdl=require('@distube/ytdl-core');
-let startTime=Date.now(); globalThis.BOT_START=Date.now();
+let startTime=globalThis.BOT_START; globalThis.BOT_START = (()=>{try{const fs=require('fs'); if(fs.existsSync('bot_start.json')){let v=Number(fs.readFileSync('bot_start.json','utf8')); if(v) return v;} let n=Date.now(); fs.writeFileSync('bot_start.json', String(n)); return n;}catch(e){return Date.now();}})();
 let settings={prefix:'.',mode:'public',coins:{},ANTIBOT_GROUPS:[],ANTILINK_GROUPS:[],ANTITAG_GROUPS:[],BADWORD_GROUPS:[],SPAM_GROUPS:[],WELCOME_GROUPS:[],GOODBYE_GROUPS:[],SLOWMODE_GROUPS:{}};
 
 // STABLE LOAD ALL - reload every toggle from settings.json
 try{ globalThis.ANTILINK_GROUPS=new Set(settings.ANTILINK_GROUPS||[]); globalThis.ANTITAG_GROUPS=new Set(settings.ANTITAG_GROUPS||[]); globalThis.ANTIBOT_GROUPS=new Set(settings.ANTIBOT_GROUPS||[]); globalThis.BADWORD_GROUPS=new Set(settings.BADWORD_GROUPS||[]); globalThis.SPAM_GROUPS=new Set(settings.SPAM_GROUPS||[]); globalThis.WELCOME_GROUPS=new Set(settings.WELCOME_GROUPS||[]); globalThis.GOODBYE_GROUPS=new Set(settings.GOODBYE_GROUPS||[]); globalThis.SLOWMODE_GROUPS=settings.SLOWMODE_GROUPS||{}; }catch(e){}
-try{settings={...settings,...JSON.parse(fs.readFileSync('/data/data/com.termux/files/home/spenix-bot/settings.json','utf8'))}}catch{}
+try{settings={...settings,...JSON.parse(fs.readFileSync('settings.json','utf8'))}}catch{}
 
 // === SPENIX RULE ENGINE - REAL WARNS ===
 globalThis.NOSTICKER = {}; // groupId -> true/false
@@ -85,7 +85,7 @@ globalThis.addWarn = (gid,uid)=> { let k=gid+':'+uid; globalThis.WARN_DB[k]=(glo
 globalThis.clearWarns = (gid,uid)=> { let k=gid+':'+uid; delete globalThis.WARN_DB[k]; try{ settings.WARN_DB=globalThis.WARN_DB; try{saveSet();}catch(e){} saveSet(); }catch(e){} };
 globalThis.detectRule = (txt)=>{ txt=(txt||'').toLowerCase(); if(/porn|nude|sex|xxx|pornhub|onlyfans|nudes/.test(txt)) return 'adult'; if(/https?:\/\/|chat\.whatsapp\.com|t\.me\/|bit\.ly|free.*money|giveaway.*win|double.*money|betting|aviator/.test(txt)) return 'link'; if(/fuck|shit|bitch|bastard|idiot|stupid|mjinga|kuma|mkundu|ngombe|umbwa|malaya/.test(txt)) return 'insult'; if(/buy now|dm me.*price|selling|promo|advert|join my group|i sell/.test(txt)) return 'ads'; if(/raila|ruto|uda|azimio|kenya kwanza|election.*rigged|tribal|luo|kikuyu|kalenjin/.test(txt)) return 'politics'; if(/jesus.*fake|allah.*fake|mohammed.*fake|god.*stupid|church.*scam|pastor.*thief/.test(txt)) return 'religion'; if(/send me.*money|please.*airtime|nipe.*pesa|begging|help me.*m-pesa|tuma.*ksh/.test(txt)) return 'begging'; return null; };
 
-const saveSet=()=>fs.writeFileSync('/data/data/com.termux/files/home/spenix-bot/settings.json',JSON.stringify(settings));
+const saveSet=()=>fs.writeFileSync('settings.json',JSON.stringify(settings));
 // PERSIST ALL - chatbot, shop, shop_open survive restart
 if(settings.chatbotOn===undefined) settings.chatbotOn=true;
 globalThis.chatbotOn=settings.chatbotOn;
@@ -95,7 +95,7 @@ setInterval(()=>{ try{ settings.chatbotOn=globalThis.chatbotOn; settings.SHOP=SH
 
 const uptime=()=>{let s=Math.floor((Date.now() - globalThis.BOT_START)/1000);return `${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`};
 const cleanNum=(s)=>s.replace(/[^0-9]/g,'').replace(/^0/,'254');
-function runtime(){ const s=Math.floor(process.uptime()); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60; return `${h}h ${m}m ${sec}s`; }
+function runtime(){ const s=Math.floor((Date.now() - globalThis.BOT_START)/1000); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60; return `${h}h ${m}m ${sec}s`; }
 async function start(){
  const {version}=await fetchLatestBaileysVersion();
  const {state,saveCreds}=await useMultiFileAuthState('/data/data/com.termux/files/home/spenix-bot-test/auth');
@@ -119,7 +119,7 @@ async function start(){
     }
  globalThis._PRESENCE={};
 try{ sock.ev.on('presence.update', (u)=>{ try{ let _jid=u.id; let _p=u.presences?.[_jid]?.lastKnownPresence || u.presences?.[Object.keys(u.presences||{})[0]]?.lastKnownPresence; if(_p) globalThis._PRESENCE[_jid]=_p; }catch{} }); }catch{}
-sock.ev.on('connection.update',(u)=>{if(u.connection==='open')console.log('✅ GOLDEN NINJA V2 ONLINE'); if(u.connection==='close'){const c=u.lastDisconnect?.error?.output?.statusCode; if(c===DisconnectReason.loggedOut){console.log('LOGGED OUT - delete auth and re-pair'); return;} if(state.creds.registered) setTimeout(start,3000); else { console.log('Pairing timed out - getting NEW code in 3 sec...'); setTimeout(start, 3000); }}});
+sock.ev.on('connection.update',(u)=>{if(u.connection==='open')console.log('✅ GOLDEN NINJA V2 ONLINE'); if(u.connection==='close'){console.log('>>> CLOSE', JSON.stringify(u.lastDisconnect?.error?.output)); const c=u.lastDisconnect?.error?.output?.statusCode; if(c===DisconnectReason.loggedOut){console.log('LOGGED OUT - delete auth and re-pair'); return;} if(state.creds.registered) setTimeout(start,3000); else { console.log('Pairing timed out - getting NEW code in 3 sec...'); setTimeout(start, 3000); }}});
 
 // AUTO WELCOME & GOODBYE - GOLDEN NINJA
 sock.ev.on('group-participants.update', async (update) => {
@@ -169,7 +169,7 @@ sock.ev.on('call', async (calls) => {
       console.log('ANTICALL BLOCK', from);
       try{ await sock.rejectCall(id, from); }catch(e){ console.log('REJECT FAIL', e.message); }
       let msg = settings.anticallMsg || '🥷 *SHADOW SHIELD* 🛡️\n\nHey bro, SPENIX GOLD is busy right now. Please send a message instead, dont call.\n\n👑 GOLDEN NINJA V2';
-      try{ await sock.sendMessage(from, {text: msg}, {quoted: m}); }catch(e){}
+      try{ await sock.sendMessage(from, {text: msg}); console.log('ANTICALL MSG SENT', from); }catch(e){ console.log('ANTICALL MSG FAIL', e.message); }
     }
   }catch(e){ console.log('ANTICALL ERR', e.message); }
 });
@@ -228,12 +228,12 @@ sock.ev.on('messages.upsert',async({messages})=>{
 try{ for(let _mm of (messages||[])){ let _snd=_mm.key?.participant||_mm.key?.remoteJid; if(_snd){ globalThis._LASTSEEN[_snd]=Date.now(); let _pn=_mm.pushName||_mm.notify||''; if(_pn){ globalThis._NAMES[_snd]=_pn; if(_mm.key?.participantAlt) globalThis._NAMES[_mm.key.participantAlt]=_pn; } } if(_mm.key?.participantAlt) globalThis._LASTSEEN[_mm.key.participantAlt]=Date.now(); } }catch{}
   // GOLDEN NINJA: autostatus - auto view status
   try{
-    if(settings && settings.autostatus==='ON'){
+    if(settings && (settings.autostatus==='ON' || settings.autostatusReact==='ON')){
       for(const mm of (messages||[])){
         if(mm.key && mm.key.remoteJid==='status@broadcast'){
           try{ await sock.readMessages([mm.key]); console.log('AUTOSTATUS VIEWED', mm.key.participant); }catch(e){}
         // SPENIX: autostatus react - view + react
-        try{ if(settings.autostatusReact==='ON' && mm.key){ await sock.sendMessage('status@broadcast',{react:{text: settings.autostatusEmoji||SPENIX_EMOJIS[Math.floor(Math.random()*SPENIX_EMOJIS.length)], key: mm.key}}); } }catch{}
+        try{ if(settings.autostatusReact==='ON' && mm.key){ let _em=settings.autostatusEmoji||SPENIX_EMOJIS[Math.floor(Math.random()*SPENIX_EMOJIS.length)]; let _raw=mm.key.participant||mm.participant||''; let _sender=_raw;  let _me=(sock.user&&sock.user.id||'').split(':')[0].split('@')[0]; let _sb=_sender.split(':')[0].split('@')[0]; if(_sender && (_sb===_me || _sender===(sock.user&&sock.user.id))){  console.log('SKIP SELF STATUS'); return; } console.log('TRY REACT FULLKEY', JSON.stringify(mm.key)); console.log('LIDMAPKEYS', Object.keys(sock.signalRepository.lidMapping||{})); console.log('LIDMAPPROTO', Object.getOwnPropertyNames(Object.getPrototypeOf(sock.signalRepository.lidMapping||{}))); console.log('SOCKKEYS', Object.keys(sock).filter(k=>k.toLowerCase().includes('lid')||k.toLowerCase().includes('jid'))); try{ console.log('SIGKEYS', Object.keys(sock.signalRepository||{}).filter(k=>k.toLowerCase().includes('lid')||k.toLowerCase().includes('jid'))); }catch(e){ console.log('SIG FAIL', e.message); } try{ let _pnOld = sock.getJidFromLid ? await sock.getJidFromLid(_sender) : 'NO-FUNC'; console.log('LID2PN', _sender, '=>', _pnOld); }catch(e){ console.log('LID2PN FAIL', e.message); } console.log('TRY REACT', _em, 'to', _sender, 'BOTID', (sock.user&&sock.user.id), 'BOTLID', (sock.user&&sock.user.lid), 'keyPart', mm.key.participant, 'msgPart', mm.participant, 'id', mm.key.id); let _pn=null; try{ _pn=await sock.signalRepository.lidMapping.getPNForLID(_sender); }catch(e){ console.log('PNFORLID FAIL', e.message); } console.log('PNFORLID', _sender, '=>', _pn); let _rk={...mm.key}; if(_pn){ _pn=_pn.split(':')[0].split('@')[0]+'@s.whatsapp.net'; _rk.participantAlt=_sender; _rk.participant=_pn; _rk.addressingMode='pn'; console.log('PN CLEAN PN-MODE + ALT', _pn, 'alt', _sender); } let _myLid=(sock.user&&sock.user.lid||'').split(':')[0].split('@')[0]+'@lid'; console.log('STATUSJIDLIST', [mm.key.participant, _myLid]); await sock.sendMessage('status@broadcast',{react:{text:_em, key:mm.key}},{statusJidList:[mm.key.participant, _myLid]}); console.log('REACT SENT ✅'); } }catch(e){ console.log('REACT FAIL ❌', e.message); }
         }
       }
     }
@@ -242,14 +242,15 @@ try{ for(let _mm of (messages||[])){ let _snd=_mm.key?.participant||_mm.key?.rem
   try{ for(const mm of (messages||[])){ if(mm.key && mm.key.id){ let t = mm.message?.conversation || mm.message?.extendedTextMessage?.text || mm.message?.imageMessage?.caption || mm.message?.videoMessage?.caption || ''; if(t) _delCache.set(mm.key.id, {text:t, sender: mm.key.participant||mm.key.remoteJid, jid: mm.key.remoteJid, time: new Date().toLocaleString()}); if(_delCache.size>500){ let k=_delCache.keys().next().value; _delCache.delete(k); } } } }catch(e){}
   const m=messages[0]; console.log('MSG IN:', m.key?.remoteJid, m.key?.fromMe); if(!m.message) return; // ALLOW fromMe so owner can test from bot phone
   let raw=(m.message.conversation||m.message.extendedTextMessage?.text||m.message.imageMessage?.caption||m.message.videoMessage?.caption||'').trim(); if(!raw) return;
-  const from=m.key.remoteJid; const isGroup=from.endsWith('@g.us');
+  if(m.key.fromMe && !raw.startsWith('.')) return; // ignore own bot replies
+const from=m.key.remoteJid; const isGroup=from.endsWith('@g.us');
   const sender=m.key.participant||m.key.remoteJid; let replyTo = m.key?.remoteJidAlt || (m.key?.participantAlt) || from; if(String(replyTo).includes('105106993356898')) replyTo = '254745325645@s.whatsapp.net'; const reply = async (text) => { try{ 
-    if(settings.autorecording === 'ON') { 
+    if(false && settings.autorecording === 'ON') { 
         try { await sock.sendPresenceUpdate('recording', from); await new Promise(r=>setTimeout(r, 1500)); } catch(e){} 
-    } else if(settings.autotyping === 'ON') { 
+    } else if(false && settings.autotyping === 'ON') { 
         try { await sock.sendPresenceUpdate('composing', from); await new Promise(r=>setTimeout(r, 1500)); } catch(e){} 
     } if(typeof text==='string' && !text.startsWith('╔') && !text.startsWith('```') && !text.includes('EMPIRE COMMAND')){ const _lines=text.split('\n').slice(0,12); try{ text=empireCard('GOLDEN NINJA', _lines).text; }catch{} } }catch{} const card = { text };
-  try{ return await sock.sendMessage(from, card); }catch(e){ console.log('REPLY FAIL:', e.message); return await sock.sendMessage(from, card); }
+  for(let _try=0;_try<3;_try++){ try{ return await sock.sendMessage(from, card); }catch(e){ console.log('REPLY FAIL try'+_try+':', e.message); if(_try<2) await new Promise(r=>setTimeout(r,2000)); else return null; } }
 }; // QUOTED ON - with fallback
 const OWNER_LID = '105106993356898';
 
@@ -500,6 +501,7 @@ let _b = _lines[0] ? _lines[0].trim() : body.trim();
 if(_lines.length > 1){ await reply(`⚠️ *You sent ${_lines.length} commands in 1 message!*\n\nI will run the 1st one now. Send the rest ONE BY ONE:\n\n${_lines.slice(1).join('\n')}`); }
 let _sp = _b.search(/\s/);
 let cmd = (_sp===-1 ? _b : _b.slice(0,_sp)).toLowerCase();
+console.log('>>> CMD REACHED', cmd, 'owner=', owner, 'from=', from);
 
 
 
@@ -1437,141 +1439,21 @@ if(cmd==='tagreply'){ if((args[0]||'').toLowerCase()==='off'){ settings.tagreply
 if(cmd==='autobio'){ if((args[0]||'').toLowerCase()==='on'){ settings.autobio='ON'; saveSet(); return reply('✅ *AUTOBIO ON* 👑'); } if((args[0]||'').toLowerCase()==='off'){ settings.autobio='OFF'; saveSet(); return reply('❌ *AUTOBIO OFF*'); } if(!(args[0]||'')){ return reply('✅ *AUTOBIO MENU* 👑\n\nStatus: '+settings.autobio+'\n\n.autobio on - turn ON\n.autobio off - turn OFF\n.autobio set YOUR BIO - set custom bio'); }
   if(args[0]==='set'){ /* autobio set alias */ let b=args.slice(1).join(' '); if(!b) return reply('Use: .setbio YOUR BIO'); settings.customBio=b; settings.autobio='ON'; saveSet(); return reply('✅ *YOUR BIO SAVED* 👑\n\n'+b+'\n\nNow use .setbio next time bro'); } // autobio set alias
   if(args[0]==='set'){ let b=args.slice(1).join(' '); if(!b) return reply('Usage: .autobio set YOUR BIO\nExample: .autobio set 👑 SPENIX GOLD | ⏰ {time} | 📅 {date}'); settings.customBio=b; settings.autobio='ON'; saveSet(); return reply('✅ *YOUR CUSTOM BIO SAVED* ✅\n\n'+b+'\n\nIt will update with time/date automatically.\nType .autobio to see menu'); }
-  if(!owner) return reply('❌ Owner only');
+  } if(cmd==='anticall'){ if(!owner) return reply('❌ Owner only');
   let arg=(args[0]||'').toLowerCase();
-  if(arg==='on'){ settings.autobio='ON'; saveSet(); return reply(`亗👑 GOLDEN NINJA 🥷亗
-⚜️ SPENIX GOLD TECHNOLOGIES ⚜️
-━━━━━━━━━━━━━━━━━━━
+  if(arg==='on'){ settings.anticall='ON'; saveSet(); return reply(`🛡️ *ANTICALL: ON ✅*
 
-📝 AUTO BIO
+Bot will REJECT all calls + send SHADOW SHIELD msg.
 
-Hey Ninja! 👋
+To turn OFF: .anticall off`); }
+    if(arg==='off'){ settings.anticall='OFF'; saveSet(); return reply(`🛡️ *ANTICALL: OFF ❌*
 
-Auto Bio changes your bio automatically — so your profile always looks fresh.
+Calls will ring normally.
 
-⚙️ YOUR SETTINGS RIGHT NOW
-◈ Status: ${settings.autobio} ${settings.autobio==='ON'?'✅':'❌'}
-◈ Updating: ${settings.autobio==='ON'?'ACTIVE':'INACTIVE'}
-
-📝 YOUR BIO NOW
-${settings.customBio||'Default GOLDEN NINJA bio (auto - if you haven\'t set yours)'}
-
-📝 WHAT YOU CAN TYPE
-➤ .setbio YOUR BIO
-   Set your own bio - use {time} {date}
-   Ex: .setbio 👑 SPENIX GOLD | ⏰ {time}
-
-➤ .autobio on
-   Turn ON — start auto bio
-
-➤ .autobio off
-   Turn OFF — stop auto bio
-
-➤ .autobio
-   See this menu again
-
-Keep your profile fresh bro. 🥷★
-
-━━━━━━━━━━━━━━━━━━━
-🌙💙 GOLDEN NINJA V2 // ASI
-👑 SPENIX GOLD`); }
-  if(arg==='off'){ settings.autobio='OFF'; saveSet(); return reply(`亗👑 GOLDEN NINJA 🥷亗
-⚜️ SPENIX GOLD TECHNOLOGIES ⚜️
-━━━━━━━━━━━━━━━━━━━
-
-📝 AUTO BIO
-
-Hey Ninja! 👋
-
-Auto Bio changes your bio automatically — so your profile always looks fresh.
-
-⚙️ YOUR SETTINGS RIGHT NOW
-◈ Status: ${settings.autobio} ${settings.autobio==='ON'?'✅':'❌'}
-◈ Updating: ${settings.autobio==='ON'?'ACTIVE':'INACTIVE'}
-
-📝 YOUR BIO NOW
-${settings.customBio||'Default GOLDEN NINJA bio (auto)'}
-
-📝 WHAT YOU CAN TYPE
-➤ .setbio YOUR BIO
-   Set your own bio - use {time} {date}
-   Ex: .setbio 👑 SPENIX GOLD | ⏰ {time}
-
-➤ .autobio on
-➤ .autobio off
-➤ .autobio
-
-Keep your profile fresh bro. 🥷★
-
-━━━━━━━━━━━━━━━━━━━
-🌙💙 GOLDEN NINJA V2 // ASI
-👑 SPENIX GOLD`); }
-  return reply(`亗👑 GOLDEN NINJA 🥷亗
-⚜️ SPENIX GOLD TECHNOLOGIES ⚜️
-━━━━━━━━━━━━━━━━━━━
-
-⏱️ BOT UPTIME
-
-Hey Ninja! 👋
-
-Your bot is still awake and running bro, no sleep. 🥷
-
-⚙️ YOUR SETTINGS RIGHT NOW
-◈ Uptime: ${runtime()}
-◈ Status: ONLINE ✅
-
-Stay cool bro, Ninja is on duty. ⚡
-
-━━━━━━━━━━━━━━━━━━━
-🌙💙 GOLDEN NINJA V2 // ASI
-👑 SPENIX GOLD`);
-}
-if(cmd==='autorecording'){ if(!owner) return reply('❌ Owner only'); settings.autorecording=settings.autorecording==='ON'?'OFF':'ON'; saveSet(); return reply('AutoRecording: '+settings.autorecording); }
-if(cmd==='autoreact'){ if(!owner) return reply('❌ Owner only'); settings.autoreact=settings.autoreact==='ON'?'OFF':'ON'; saveSet(); return reply('AutoReact: '+settings.autoreact); }
-if(cmd==='anticall'){
-  if(!owner) return reply('❌ Owner only');
-  let arg=(args[0]||'').toLowerCase();
-  if(arg==='on'){ settings.anticall='ON'; saveSet(); return reply(`亗👑 GOLDEN NINJA 🥷亗
-⚜️ SPENIX GOLD TECHNOLOGIES ⚜️
-━━━━━━━━━━━━━━━━━━━
-
-⏱️ BOT UPTIME
-
-Hey Ninja! 👋
-
-Your bot is still awake and running bro, no sleep. 🥷
-
-⚙️ YOUR SETTINGS RIGHT NOW
-◈ Uptime: ${runtime()}
-◈ Status: ONLINE ✅
-
-Stay cool bro, Ninja is on duty. ⚡
-
-━━━━━━━━━━━━━━━━━━━
-🌙💙 GOLDEN NINJA V2 // ASI
-👑 SPENIX GOLD`); }
-  if(arg==='off'){ settings.anticall='OFF'; saveSet(); return reply(`亗👑 GOLDEN NINJA 🥷亗
-⚜️ SPENIX GOLD TECHNOLOGIES ⚜️
-━━━━━━━━━━━━━━━━━━━
-
-⏱️ BOT UPTIME
-
-Hey Ninja! 👋
-
-Your bot is still awake and running bro, no sleep. 🥷
-
-⚙️ YOUR SETTINGS RIGHT NOW
-◈ Uptime: ${runtime()}
-◈ Status: ONLINE ✅
-
-Stay cool bro, Ninja is on duty. ⚡
-
-━━━━━━━━━━━━━━━━━━━
-🌙💙 GOLDEN NINJA V2 // ASI
-👑 SPENIX GOLD`); }
-  if(arg==='set'){ let msg=args.slice(1).join(' ').trim(); if(!msg) return reply('Use: .anticall set I am busy bro'); settings.anticallMsg=msg; saveSet(); return reply('✅ Custom anticall message set:\n'+msg); }
+To turn ON: .anticall on`); }
+    if(arg==='set'){ let msg=args.slice(1).join(' ').trim(); if(!msg) return reply('Use: .anticall set I am busy bro'); settings.anticallMsg=msg; saveSet(); return reply('✅ Custom anticall message set:\n'+msg); }
   if(arg==='reset'){ settings.anticallMsg=''; saveSet(); return reply('✅ Anticall message reset to normal'); }
-  return reply(`亗👑 GOLDEN NINJA 🥷亗
+  return reply(`亗👑 GOLDEN NINJA 🥷亗\n\n🛡️ *ANTICALL: ` + (settings.anticall==='ON'?'ON ✅':'OFF ❌') + `*
 ⚜️ SPENIX GOLD TECHNOLOGIES ⚜️
 ━━━━━━━━━━━━━━━━━━━
 
@@ -3093,7 +2975,7 @@ if(cmd==='mode') return reply('MODE - '+settings.mode);
 
   if(cmd==='getdp'){ const jid = m.mentionedJid?.[0] || m.quoted?.sender || m.sender; try{ let url = await sock.profilePictureUrl(jid,'image'); await sock.sendMessage(from,{image:{url},caption:'*👤 DP* for @'+jid.split('@')[0]},{quoted:undefined,mentions:[jid]}); }catch{ await sock.sendMessage(from,{text:'❌ No DP found'},); } return; }
   if(cmd==='rvo'||cmd==='vv'){ const q=m.quoted; if(!q) return sock.sendMessage(from,{text:'Reply to a view-once message'}, ); try{ let msg = await sock.loadMessage(q.id); await sock.sendMessage(from,{text:'✅ View-once opened'},); }catch{ await sock.sendMessage(from,{text:'❌ Could not open view-once'},); } return; }
-  if(cmd==='stats'){ const up = process.uptime(); await sock.sendMessage(from,{text:`*📊 NINJA STATS*\n\n👥 Groups: ${(await sock.groupFetchAllParticipating()).length || 'N/A'}\n⏱️ Uptime: ${Math.floor(up/3600)}h ${Math.floor((up%3600)/60)}m\n💾 RAM: ${(process.memoryUsage().heapUsed/1024/1024).toFixed(1)} MB`},); return; }
+  if(cmd==='stats'){ const up = ((Date.now() - globalThis.BOT_START)/1000); await sock.sendMessage(from,{text:`*📊 NINJA STATS*\n\n👥 Groups: ${(await sock.groupFetchAllParticipating()).length || 'N/A'}\n⏱️ Uptime: ${Math.floor(up/3600)}h ${Math.floor((up%3600)/60)}m\n💾 RAM: ${(process.memoryUsage().heapUsed/1024/1024).toFixed(1)} MB`},); return; }
   if(cmd==='resetsettings'){ await sock.sendMessage(from,{text:'✅ Settings reset to default\nPrefix: .\nMode: Public'},); return; }
   if(cmd==='listbanned'){ await sock.sendMessage(from,{text:'*🚫 Banned Users*\n'+(global.banned?.length?global.banned.map((x,i)=>`${i+1}. @${x.split('@')[0]}`).join('\n'):'None')},); return; }
   if(cmd==='checkban'){ const jid=m.mentionedJid?.[0]||m.quoted?.sender||m.sender; const banned = global.banned?.includes(jid); await sock.sendMessage(from,{text: banned?`🚫 @${jid.split('@')[0]} is BANNED`:`✅ @${jid.split('@')[0]} is NOT banned`},{quoted:undefined,mentions:[jid]}); return; }
@@ -3137,15 +3019,42 @@ if(cmd==='mode') return reply('MODE - '+settings.mode);
   if(cmd==='ppwa'){ cmd='getpp'; }
   if(cmd==='pin'){ cmd='pinterest'; }
   if(cmd==='igstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .igstalk <username>'},); await sock.sendMessage(from,{text:`📸 IG Stalk: @${args[0]}\nFetching profile...`},); return; }
+if(cmd==='gitstalk'){ if(!args.length) return reply('Use: .gitstalk <username>'); try{ const r=await fetch(`https://api.github.com/users/${args[0]}`,{headers:{'User-Agent':'SPENIX-GOLD-BOT','Accept':'application/vnd.github.v3+json'}}); const j=await r.json(); if(j.message==='Not Found') return reply('❌ GitHub user not found'); return reply(`🐙 GitHub: @${j.login}\nName: ${j.name||'-'}\nBio: ${j.bio||'-'}\nRepos: ${j.public_repos} | Followers: ${j.followers}\nLink: ${j.html_url}`); }catch(e){ return reply('❌ GitHub API failed'); } }
+if(cmd==='npmstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .npmstalk <package>'});
+try{ const r=await fetch(`https://registry.npmjs.org/${args[0]}`,{headers:{'User-Agent':'SPENIX-GOLD-BOT'}}); const j=await r.json();
+if(j.error) return sock.sendMessage(from,{text:'❌ Package not found'});
+const v=j['dist-tags'].latest; return sock.sendMessage(from,{text:`📦 NPM: ${j.name}\nVersion: ${v}\nDesc: ${j.description||'-'}\nLink: https://npmjs.com/package/${j.name}`}); }catch(e){ return sock.sendMessage(from,{text:'❌ NPM failed'}); } }
+
+if(cmd==='wastalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .wastalk <number>'});
+let num=args[0].replace(/[^0-9]/g,''); let jid=num+'@s.whatsapp.net';
+try{ let pp=await sock.profilePictureUrl(jid,'image').catch(()=>null);
+let st=await sock.fetchStatus(jid).catch(()=>null);
+return sock.sendMessage(from,{image:{url:pp||'https://i.imgur.com/2xQ9Q.png'},caption:`👁️ WA Stalk: +${num}\nAbout: ${st?.status||'No about / private'}\nOn WhatsApp: Yes`}); }catch(e){ return sock.sendMessage(from,{text:'❌ Not on WhatsApp / private'}); } }
+
+if(cmd==='numberstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .numberstalk <number>'});
+let n=args[0].replace(/[^0-9]/g,''); let cc=n.startsWith('254')?'Kenya 🇰🇪':n.startsWith('256')?'Uganda':n.startsWith('255')?'Tanzania':'Unknown';
+return sock.sendMessage(from,{text:`📞 NumberStalk: +${n}\nCountry Guess: ${cc}\nLength: ${n.length} digits\nNote: Public format check only`}); }
+
+if(cmd==='fbstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .fbstalk <username>'});
+return sock.sendMessage(from,{text:`📘 FB Stalk: ${args[0]}\nLink: https://facebook.com/${args[0]}\nNote: Only public profile`}); }
+
+if(cmd==='tgstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .tgstalk <@user>'});
+return sock.sendMessage(from,{text:`✈️ TG Stalk: ${args[0]}\nLink: https://t.me/${args[0].replace('@','')}`}); }
+
+if(cmd==='twstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .twstalk <@user>'});
+return sock.sendMessage(from,{text:`🐦 X Stalk: ${args[0]}\nLink: https://x.com/${args[0].replace('@','')}`}); }
+
+if(cmd==='ttstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .ttstalk <@user>'});
+return sock.sendMessage(from,{text:`🎵 TT Stalk: ${args[0]}\nLink: https://tiktok.com/@${args[0].replace('@','')}`}); }
   if(cmd==='idch'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .idch <channel link>'},); await sock.sendMessage(from,{text:`📢 Channel ID for:\n${args[0]}`},); return; }
   if(cmd==='trt'){ cmd='tr'; }
   if(cmd==='password'){ const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%'; let pw=''; for(let i=0;i<12;i++) pw+=chars[Math.floor(Math.random()*chars.length)]; await sock.sendMessage(from,{text:`*🔐 Generated Password*\n\n\`${pw}\``},); return; }
   if(cmd==='donate'){ await sock.sendMessage(from,{text:'*💙 DONATE TO SPENIX GOLD*\n\nSupport GOLDEN NINJA development 🥷\n\nM-Pesa: Ask Owner\n★ DM Owner: .owner\n\nThank you Boss! 🙏'},); return; }
-  if(cmd==='menu' || cmd==='help' || cmd==='list'){ try{ let menuText = fs.readFileSync('menu.txt','utf8').trim(); {let _up=process.uptime(); let _h=Math.floor(_up/3600),_m=Math.floor((_up%3600)/60),_s=Math.floor(_up%60); menuText=menuText.replace(/Uptime:\s*[0-9hms ]+/i, 'Uptime: '+_h+'h '+_m+'m '+_s+'s');} if(fs.existsSync('./menu.jpg')){ try{ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }, {quoted: m}); }catch(_){ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }); } return; } return reply(menuText); }catch(e2){ return reply('🌪️🔥 SPENIX GOLD MENU 🔥🌪️\n.ping | .alive | .menu | .settings | .mode | .autobio | .anticall | .antidelete'); } }
+  if(cmd==='menu' || cmd==='help' || cmd==='list'){ try{ let menuText = fs.readFileSync('menu.txt','utf8').trim(); {let _up=((Date.now() - globalThis.BOT_START)/1000); let _h=Math.floor(_up/3600),_m=Math.floor((_up%3600)/60),_s=Math.floor(_up%60); menuText=menuText.replace(/Uptime:\s*[0-9hms ]+/i, 'Uptime: '+_h+'h '+_m+'m '+_s+'s');} if(fs.existsSync('./menu.jpg')){ try{ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }, {quoted: m}); }catch(_){ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }); } return; } return reply(menuText); }catch(e2){ return reply('🌪️🔥 SPENIX GOLD MENU 🔥🌪️\n.ping | .alive | .menu | .settings | .mode | .autobio | .anticall | .antidelete'); } }
 if(cmd==='bizhelp' || cmd==='businesshelp' || cmd==='biz'){ try{ let txt = fs.readFileSync('bizhelp.txt','utf8').trim(); return reply(txt); }catch(e){ return reply('Bizhelp file missing'); } } if(cmd==='status' || cmd==='botstatus'){
   let start = Date.now();
   let speed = Date.now() - start;
-  let up = process.uptime();
+  let up = ((Date.now() - globalThis.BOT_START)/1000);
   let h = Math.floor(up/3600), m = Math.floor((up%3600)/60), s = Math.floor(up%60);
   return reply(`┌── ★ STATUS ★ ──┐
 │ ★ ⚡ Bot: ACTIVE
@@ -3180,6 +3089,35 @@ if(cmd === 'tagnoadmin' || cmd === 'tagnoadmins'){
   const card = empireCard('TAG NO-ADMIN', ['Tagged '+noAdmins.length+' non-admins','Reason: '+reason,'+2 WARNINGS each', list]);
   return await sock.sendMessage(from, { text: card.text, mentions: [...mentions, sender] }, { quoted: msg });
 }
+    
+    // === SPENIX FIX: BLOCK ===
+    if(['block','unblock','blocklist'].includes(cmd)){
+      if(!m.key.fromMe) return reply('Sorry bro, only Boss can block people. 👑');
+      if(cmd==='blocklist'){
+        try{
+          const list = await sock.fetchBlocklist();
+          return reply('🚫 BLOCKED LIST\n\nYou blocked '+list.length+' people.\n\n'+(list.length ? list.map(x=>'➤ '+x.split('@')[0]).join('\n') : 'Nobody yet.'));
+        }catch(e){ return reply('❌ Blocklist failed: '+(e.message||e)); }
+      }
+      let target = null;
+      try{
+        const ctx = m.message?.extendedTextMessage?.contextInfo || {};
+        if(ctx.participant) target = ctx.participant;
+        else if(ctx.mentionedJid?.length) target = ctx.mentionedJid[0];
+      }catch{}
+      if(!target && args[0]){
+        let num = args[0].replace(/[^0-9]/g,'');
+        if(num.startsWith('0')) num = '254'+num.slice(1);
+        if(num) target = num+'@s.whatsapp.net';
+      }
+      if(!target && from && from.endsWith('@s.whatsapp.net')) target = from;
+      if(!target) return reply('🚫 WHO DO I BLOCK?\nReply + .block OR .block @user OR .block 2547XXXXXXXX');
+      try{
+        await sock.updateBlockStatus(target, cmd==='unblock' ? 'unblock' : 'block');
+        return reply(cmd==='unblock' ? '✅ UNBLOCKED: '+target.split('@')[0] : '🚫 BLOCKED: '+target.split('@')[0]+' 🥷');
+      }catch(e){ return reply('❌ Block failed: '+(e.message||e)); }
+    }
+
     if(raw.startsWith(settings.prefix)) return reply('❌ Not found. Type menu');
  
 
@@ -3200,4 +3138,11 @@ start()
         return null;
       }catch(e){ console.log('SETGCPP GETTER ERR', e.message); return null; }
     }
-;
+;return reply(`🛡️ *ANTICALL: ` + (settings.anticall==='ON'?'ON ✅':'OFF ❌') + `*
+
+Not every call deserves your attention bro.
+Shadow Shield blocks calls automatically.
+
+To turn ON: .anticall on
+To turn OFF: .anticall off
+Set msg: .anticall set I am busy bro`);
