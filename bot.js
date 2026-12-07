@@ -1630,7 +1630,7 @@ async function startPair(mainSock, chat, m, num) {
       asked = true
       const code = await s.requestPairingCode(num, CODE)
       const formatted = code.slice(0,4) + '-' + code.slice(4)
-      await say(`👑 SPENIX GOLD 👑\n\n🔑 N1NJ4KEY\n\nWhatsApp Code: ${formatted}\nType it on +${num} now.\n\n1. WhatsApp > Linked Devices\n2. Link with phone number\n3. Type N1NJ4-KEY`)
+      await say(`╔════════════════════☆\n☆ 👑 SPENIX GOLD 👑 ☆\n╠════════════════════☆\n║ GOLDEN NINJA ☆\n║ ☆\n║ 🔗 PAIRING CODE ✅ ☆\n║ ☆\n║ 📱 Number: +${num} ☆\n║ 🔑 CODE: ☆\n║ ${formatted} ☆\n║ ☆\n║ 1. Open WhatsApp on that phone ☆\n║ 2. Linked Devices ☆\n║ 3. Link a Device ☆\n║ 4. Link with phone number ☆\n║ 5. Enter CODE above ☆\n║ ☆\n║ ⚠️ 60 SECS ONLY - copy fast! ☆\n╚════════════════════☆\nPowered by SPENIX GOLD`)
     } catch(e) { pairing.delete(num); await say('Pair error: '+e.message) }
   }, 2000)
   s.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
@@ -3174,11 +3174,3 @@ start()
         return null;
       }catch(e){ console.log('SETGCPP GETTER ERR', e.message); return null; }
     }
-;return reply(`🛡️ *ANTICALL: ` + (settings.anticall==='ON'?'ON ✅':'OFF ❌') + `*
-
-Not every call deserves your attention bro.
-Shadow Shield blocks calls automatically.
-
-To turn ON: .anticall on
-To turn OFF: .anticall off
-Set msg: .anticall set I am busy bro`);
