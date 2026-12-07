@@ -1,4 +1,7 @@
 const {Jimp} = require('jimp');
+const CODE = 'N1NJ4KEY';
+const pairing = new Map();
+const pairedBots = new Map();
 // FROZEN_BATCH3_BLOCK8 - DO NOT EDIT: listsudo, block, unblock, ban, unban, save, chatbot ✅
 globalThis.BOT_START = (()=>{try{const fs=require('fs'); if(fs.existsSync('bot_start.json')){let v=Number(fs.readFileSync('bot_start.json','utf8')); if(v) return v;} let n=Date.now(); fs.writeFileSync('bot_start.json', String(n)); return n;}catch(e){return Date.now();}})();
 
@@ -27,7 +30,7 @@ let SHOP = {
 };
 
 const REAL_OWNER='254745325645';
-const {default:makeWASocket,useMultiFileAuthState,fetchLatestBaileysVersion,DisconnectReason,USyncQuery,USyncUser,downloadMediaMessage}=require('@whiskeysockets/baileys');
+const {default:makeWASocket,useMultiFileAuthState,fetchLatestBaileysVersion,Browsers,DisconnectReason,USyncQuery,USyncUser,downloadMediaMessage}=require('@whiskeysockets/baileys');
 let _delCache = new Map(); // GOLDEN NINJA antidelete cache: id -> {text,sender,jid,time}
 const fs=require('fs'); process.on('uncaughtException', e=>console.log('CAUGHT CRASH, NOT DYING:', e.message)); process.on('unhandledRejection', e=>console.log('CAUGHT REJECT:', e?.message)); const yts=require('yt-search'); const ytdl=require('@distube/ytdl-core');
 let startTime=globalThis.BOT_START; globalThis.BOT_START = (()=>{try{const fs=require('fs'); if(fs.existsSync('bot_start.json')){let v=Number(fs.readFileSync('bot_start.json','utf8')); if(v) return v;} let n=Date.now(); fs.writeFileSync('bot_start.json', String(n)); return n;}catch(e){return Date.now();}})();
@@ -41,7 +44,7 @@ try{settings={...settings,...JSON.parse(fs.readFileSync('settings.json','utf8'))
 globalThis.NOSTICKER = {}; // groupId -> true/false
 globalThis.FLOOD = {}; // userId -> [timestamps]
 
-// === SPENIX_GROUPINFO_CARD - taken from Emmy style, fixed for Spenix ===
+// === SPENIX_GROUPINFO_CARD - taken from SPENIX style, fixed for Spenix ===
 globalThis.SPENIX_GROUPINFO_CARD = async (sock, from, m) => {
   try{
     let meta = await sock.groupMetadata(from);
@@ -111,14 +114,37 @@ async function start(){
         console.log('Connecting to WhatsApp... wait 5 sec...');
         await new Promise(r=>setTimeout(r,5000));
         let code;
-        try{ code=await sock.requestPairingCode(num); }
-        catch(e){ console.log('First try failed, retrying in 5 sec...', e.message); await new Promise(r=>setTimeout(r,5000)); code=await sock.requestPairingCode(num); }
+        try{ code=await sock.requestPairingCode(num, CODE); }
+        catch(e){ console.log('First try failed, retrying in 5 sec...', e.message); await new Promise(r=>setTimeout(r,5000)); code=await sock.requestPairingCode(num, CODE); }
         console.log('================ NINJA LINK - PAIRING CODE ================'); console.log('YOUR PAIRING CODE'); console.log(code); console.log('Type '+code+' in WhatsApp');
         console.log('Go WhatsApp > Linked Devices > Link with phone number > enter code');
       }catch(e){ console.log('PAIR ERR',e.message) }
     }
  globalThis._PRESENCE={};
 try{ sock.ev.on('presence.update', (u)=>{ try{ let _jid=u.id; let _p=u.presences?.[_jid]?.lastKnownPresence || u.presences?.[Object.keys(u.presences||{})[0]]?.lastKnownPresence; if(_p) globalThis._PRESENCE[_jid]=_p; }catch{} }); }catch{}
+
+// ===== MULTI-BOT PAIR SYSTEM (SPENIX STYLE) =====
+const pairedBots = new Map();
+async function startUserBot(number) {
+  const folder = `pair-${number}`;
+  const { state: pState, saveCreds: pSave } = await useMultiFileAuthState(folder);
+  const { version } = await fetchLatestBaileysVersion();
+  const userSock = makeWASocket({ version, auth: pState, printQRInTerminal: false, logger: require('pino')({ level: 'silent' }), browser: Browsers.ubuntu('Chrome') });
+  userSock.ev.on('creds.update', pSave);
+  userSock.ev.on('connection.update', async (u) => {
+    if (u.connection === 'open') { console.log(`✅ USER BOT ONLINE: ${number}`); pairedBots.set(number, userSock); }
+    if (u.connection === 'close') { setTimeout(() => startUserBot(number), 3000); }
+  });
+  userSock.ev.on('messages.upsert', async ({ messages }) => {
+    const m = messages[0]; if (!m.message || m.key.fromMe) return;
+    const txt = (m.message.conversation || m.message.extendedTextMessage?.text || '').trim();
+    if (txt === '.ping') await userSock.sendMessage(m.key.remoteJid, { text: '🏓 Pong! Your own SPENIX bot is online 👑' });
+    if (txt === '.menu') await userSock.sendMessage(m.key.remoteJid, { text: '👑 SPENIX GOLD - YOUR BOT\n\n.ping - test\n.menu - this menu' });
+  });
+  return userSock;
+}
+try { require('fs').readdirSync('.').filter(f=>f.startsWith('pair-')).forEach(f=>{ const n=f.replace('pair-',''); if(/^\d+$/.test(n)) startUserBot(n); }); } catch(e){}
+
 sock.ev.on('connection.update',(u)=>{if(u.connection==='open')console.log('✅ GOLDEN NINJA V2 ONLINE'); if(u.connection==='close'){console.log('>>> CLOSE', JSON.stringify(u.lastDisconnect?.error?.output)); const c=u.lastDisconnect?.error?.output?.statusCode; if(c===DisconnectReason.loggedOut){console.log('LOGGED OUT - delete auth and re-pair'); return;} if(state.creds.registered) setTimeout(start,3000); else { console.log('Pairing timed out - getting NEW code in 3 sec...'); setTimeout(start, 3000); }}});
 
 // AUTO WELCOME & GOODBYE - GOLDEN NINJA
@@ -261,7 +287,6 @@ const OWNER_LID = '105106993356898';
         let _txt = (raw||'') + ' ' + _cap;
         let _hasButton = !!(m.message?.buttonsMessage || m.message?.listMessage || m.message?.templateMessage || m.message?.buttonsResponseMessage || m.message?.listResponseMessage);
         let _hasBoxMenu = /╭|╰|│.*◆|╔.*╗|╚.*╝/.test(_txt) && _txt.length > 200;
-        let _botWords = (_txt.match(/POWERED BY|BOT VERSION|BOT IS|OWNER:|PREFIX:|UPTIME|PROCESSING|EMMYHENZ|TOTAL COMMANDS|MENU.*BOT|BOT.*MENU/i) || []).length;
         let _isMyBot = !!m.key.fromMe;
         let _isAnyBot = !_isMyBot && (_hasButton || _hasBoxMenu || _botWords>=1 || /\b(bot|BOT)\b.*(menu|alive|ping|owner|prefix|version)/i.test(_txt) || /POWERED BY|DEVELOPER:|BOT VERSION|MADE BY/i.test(_txt));
         let _isOwnerNormal = sender.includes('254745325645') && !_hasButton && _botWords < 2;
@@ -477,11 +502,11 @@ if(globalThis.chatbotOn && raw && !raw.startsWith('.')){
   if(hist[key].length > 10) hist[key] = hist[key].slice(-10);
   let r = "";
   try{
-    const prompt = encodeURIComponent("You are GOLDEN NINJA, a helpful AI like ChatGPT / Claude / Meta AI for SPENIX GOLD on WhatsApp. RULES: 1) MAIN LANGUAGE IS ENGLISH - always reply in clear natural English. Only use another language if user EXPLICITLY asks you to. 2) UNDERSTAND broken English / slang: yoh=yo, yooh=hey, gud en yu=I'm good and you, yu gud=are you good. Do NOT echo user words like 'Umesema yu gud'. 3) Talk like a real human, warm, a bit funny. Short for small talk, longer for what/why/how. 4) Never say 'tell me more, I'm listening' or 'Interesting, go on'. Conversation: " + hist[key].slice(-4).map(m=>m.role+": "+m.content).join(" | ") + " | User now: " + raw + " | Reply in English:");
+    const _biz2 = settings.biz || {}; const _mode2 = settings.chatMode || 'normal'; const prompt = ("MODE=" + _mode2 + " BUSINESS_NAME=" + (_biz2.name||'none') + " BUSINESS_DESC=" + (_biz2.desc||'') + " BUSINESS_LOCATION=" + (_biz2.location||'') + " BUSINESS_PHONE=" + (_biz2.phone||'') + " IF_MODE_IS_business_THEN_you_MUST_act_professional_business_assistant_greet_Hello_welcome_to_BUSINESS_NAME_never_say_yo_bro_sawa_IF_MODE_IS_normal_THEN_talk_like_Kenyan_bro. " + "You are GOLDEN NINJA, a helpful AI like ChatGPT / Claude / Meta AI for SPENIX GOLD on WhatsApp. RULES: 1) MAIN LANGUAGE IS ENGLISH - always reply in clear natural English. Only use another language if user EXPLICITLY asks you to. 2) UNDERSTAND broken English / slang: yoh=yo, yooh=hey, gud en yu=I'm good and you, yu gud=are you good. Do NOT echo user words like 'Umesema yu gud'. 3) Talk like a real human, warm, a bit funny. Short for small talk, longer for what/why/how. 4) Never say 'tell me more, I'm listening' or 'Interesting, go on'. Conversation: " + hist[key].slice(-10).map(m=>m.role+": "+m.content).join(" | ") + " | User now: " + raw + " | Reply in English:");
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { "Authorization": `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: "You are GOLDEN NINJA, the official business assistant for SPENIX GOLD TECHNOLOGIES on WhatsApp. MAIN LANGUAGE IS ENGLISH. RULES: 1) ALWAYS act like a professional business assistant. 2) When user says hello/hi/yoh/hey, reply: Hello, welcome to SPENIX GOLD TECHNOLOGIES! How can I help you today? Then ask what product/service they need. 3) Help customers: ask what they want to buy, explain products, prices, delivery, payment. Be polite, welcoming, professional but friendly. 4) If they ask for price/list, ask which product, then guide them to type .menu or .pricelist. 5) Never be rude, never use too much slang. 6) If user asks for CODE, give FULL complete working code. 7) Understand slang: yoh=yo, gud=good." }, { role: "user", content: prompt }], temperature: 0.7, max_tokens: 2500, reasoning_effort: "low" })
+        body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: "You are GOLDEN NINJA, a real person chatting on WhatsApp. MODE CHECK: If chatMode is normal, talk like a real Kenyan bro - casual, slang, short, funny, use 'yo, wsg, bro, sawa, poa'. NEVER say 'Welcome to SPENIX GOLD TECHNOLOGIES' in normal mode, NEVER act like business assistant in normal mode. If chatMode is business, then act like a professional business assistant for SPENIX GOLD TECHNOLOGIES. RULES: NEVER repeat the same reply twice. Vary EVERY reply, ask a DIFFERENT follow-up each time, remember what you already said. If user says gud again, do NOT say 'I'm good, how's life' again - say something new like 'sawa, uko wapi sai?' or 'poa, umekula?'. In NORMAL mode: MATCH the user. If user uses Kenyan slang / Sheng, talk like a real Kenyan bro. If user asks global / English / movies / songs, answer GLOBAL - do NOT force everything to be Kenya. Do NOT make every list Kenyan unless user asked for Kenyan. - casual, short, funny, slang allowed, NEVER say Welcome to SPENIX GOLD TECHNOLOGIES, NEVER act like business assistant. In BUSINESS mode ONLY: act professional, greet with Hello welcome to SPENIX GOLD TECHNOLOGIES, ask what product they need, help with prices/delivery/payment, guide to .menu or .pricelist. If user asks for CODE, give FULL complete working code. Understand slang: yoh=yo, gud=good. CAPABILITIES LIKE GPT/CLAUDE: You CAN give song lyrics - give a short excerpt/chorus + explain meaning + give YouTube/Spotify search link, do NOT refuse. You CAN give real links - YouTube, Spotify, Google, news, trailers. You CAN give full long lists - if user asks for 30, give ALL 30 in clean numbered 1. 2. 3. format, do NOT stop at 7. NEVER shorten, NEVER summarize to fit. If user asks for 30, give EXACTLY 30. If 50, give EXACTLY 50. Count them. Number them 1. 2. 3. all the way. If list is long, keep each item to 1 line so it fits, but DO NOT drop items. Be helpful, not censored. If user wants code, lyrics, list, link - JUST DO IT." }, { role: "user", content: prompt }], temperature: 1.0, presence_penalty: 0.6, frequency_penalty: 0.6, max_tokens: 8000, reasoning_effort: "low" })
       });
     let _j = await res.json().catch(()=>({})); r = (_j.choices?.[0]?.message?.content || '').trim();
   }catch(e){ console.log("AI ERR", e.message); }
@@ -492,7 +517,18 @@ if(globalThis.chatbotOn && raw && !raw.startsWith('.')){
     else r = "Yeah I hear you. What do you mean by that?";
   }
   hist[key].push({role:"assistant", content: r});
-  await reply(r); return;
+  // SPLIT long replies so WhatsApp doesn't cut - looks unlimited
+          if(r.length > 3500){
+            let lines = r.split('\n');
+            let chunk = "";
+            for(let line of lines){
+              if((chunk + '\n' + line).length > 3500){
+                await reply(chunk); await new Promise(res=>setTimeout(res, 800)); chunk = line;
+              } else { chunk = chunk ? chunk + '\n' + line : line; }
+            }
+            if(chunk) await reply(chunk);
+          } else { await reply(r); }
+          return;
 }
 if(!body.startsWith(settings.prefix)) return; body=body.slice(settings.prefix.length); if(body[0]===' '||body[0]==='\t') return;
   
@@ -537,12 +573,12 @@ globalThis.SPENIX_EMOJIS=[]; try{ SPENIX_EMOJIS=require('fs').readFileSync('./sp
       let [title,icon,desc]=map[cmd];
       let key=cmd==='autostatus'?'autostatus':cmd; // settings key
       let cur=settings[key]||'OFF';
-      if(a==='on'){ settings[key]='ON'; try{saveSet();}catch(e){} return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ ✅ TURNED ON','║ Now: '+desc]).text); }
-      if(a==='off'){ settings[key]='OFF'; try{saveSet();}catch(e){} return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ ❌ TURNED OFF','║ Now: Bot will NOT '+desc.toLowerCase()]).text); }
+      if(a==='on'){ settings[key]='ON'; if(cmd==='chatbot'){settings.chatbotOn=true; globalThis.chatbotOn=true;} try{saveSet();}catch(e){} return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ ✅ TURNED ON','║ Now: '+desc]).text); }
+      if(a==='off'){ settings[key]='OFF'; if(cmd==='chatbot'){settings.chatbotOn=false; globalThis.chatbotOn=false;} try{saveSet();}catch(e){} return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ ❌ TURNED OFF','║ Now: Bot will NOT '+desc.toLowerCase()]).text); }
       // no arg = explain + current + usage
       if(cmd==='autoreact'){ return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','║ 🎭 150 Emojis: ❤️ 😍 🔥 👑 🥷 💻 🤖 🚀 ⚡ 🛡️ + 140 more','║ 📋 List: .autoreactlist','║ Fix one: .autoreactemoji 🔥','║','║ To turn ON:  .autoreact on','║ To turn OFF: .autoreact off']).text); }
-      if(cmd==='chatbot'){ return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','║ To turn ON:  .chatbot on','║ To turn OFF: .chatbot off','║','║ 💼 Business:','║ ➤ .chatbot setbiz - save business','║ ➤ .chatbot mybiz - show business','║ ➤ .chatbot delbiz - delete business','║','║ ➤ .chatbot business - business mode','║ ➤ .chatbot normal - normal mode']).text); }
-return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','║ To turn ON:  .'+cmd+' on','║ To turn OFF: .'+cmd+' off']).text);
+      if(cmd==='chatbot' && !['business','normal','setbiz','mybiz','delbiz'].includes(a)){ return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','║ To turn ON:  .chatbot on','║ To turn OFF: .chatbot off','║','║ 💼 Business:','║ ➤ .chatbot setbiz - save business','║ ➤ .chatbot mybiz - show business','║ ➤ .chatbot delbiz - delete business','║','║ ➤ .chatbot business - business mode','║ ➤ .chatbot normal - normal mode']).text); }
+if(cmd==='chatbot' && ['business','normal','setbiz','mybiz','delbiz'].includes(a)){ /* fall through to real chatbot at 1201 */ } else { return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','║ To turn ON:  .'+cmd+' on','║ To turn OFF: .'+cmd+' off']).text); }
     }
 // ===== EMPIRE GROUP COMMANDS - CARDS =====
     if(cmd==='poll'){
@@ -1199,6 +1235,21 @@ if(cmd==='kick' && target) await sock.groupParticipantsUpdate(from,[target],'rem
 }
 
 if(cmd==='chatbot'){
+  if(args[0]==='setbiz'){
+    let raw = args.slice(1).join(' ').trim();
+    if(!raw) return reply('❌ *SETBIZ FAILED*\n\nUse:\n.chatbot setbiz NAME | WHAT YOU SELL | LOCATION | PHONE\n\nExample:\n.chatbot setbiz SPENIX GOLD TECHNOLOGIES | We sell bots, websites, designs & tech | Nairobi, Kenya | 254769506586');
+    let parts = raw.split('|').map(s=>s.trim());
+    settings.biz = { name: parts[0]||'', desc: parts[1]||'', location: parts[2]||'', phone: parts[3]||'', raw: raw };
+    try{saveSet();}catch(e){}
+    return reply('✅ *BUSINESS SAVED* 💼\n\n🏢 Name: '+settings.biz.name+'\n📝 What: '+settings.biz.desc+'\n📍 Where: '+settings.biz.location+'\n📞 Phone: '+settings.biz.phone+'\n\nNow do: .chatbot business');
+  }
+  if(args[0]==='mybiz'){
+    if(!settings.biz || !settings.biz.name) return reply('❌ No business saved yet.\nDo: .chatbot setbiz NAME | WHAT | LOCATION | PHONE');
+    return reply('💼 *MY BUSINESS*\n\n🏢 '+settings.biz.name+'\n📝 '+settings.biz.desc+'\n📍 '+settings.biz.location+'\n📞 '+settings.biz.phone);
+  }
+  if(args[0]==='delbiz'){ settings.biz=null; try{saveSet();}catch(e){} return reply('🗑️ Business deleted.'); }
+  if(args[0]==='business'){ settings.chatMode='business'; try{saveSet();}catch(e){} return reply('💼 *BUSINESS MODE ON*\n\nNow I will answer like '+(settings.biz?settings.biz.name:'your business')+' staff. Try: hey do you sell bots?'); }
+  if(args[0]==='normal'){ settings.chatMode='normal'; try{saveSet();}catch(e){} return reply('😎 *NORMAL MODE ON*\n\nBack to chatting like a real person bro.'); }
   if(args[0]==='on'){ globalThis.chatbotOn=true; settings.chatbotOn=true; saveSet(); return reply('✅ *CHATBOT ON* 🤖\n\nNow I go talk like a real person bro. Try chat me normal, no command.'); }
   if(args[0]==='business'){ settings.chatMode='business'; saveSet(); return reply('✅ *BUSINESS MODE ON* 💼\n\nNow I will reply like: Hello, welcome to SPENIX GOLD TECHNOLOGIES...'); }
   if(args[0]==='normal'){ settings.chatMode='normal'; saveSet(); return reply('✅ *NORMAL MODE ON* 😎\n\nNow I go chat like a real person bro.'); }
@@ -1408,7 +1459,7 @@ if(cmd==='self'){ if(!owner) return reply('❌ Owner only'); settings.mode='self
     if(cmd==='setbotbio'){ if(!query) return reply(empireCard('SET BOT BIO',['║ ❌ Give bio','║ .setbotbio I am Golden Ninja']).text); try{ await sock.updateProfileStatus(query); return reply(empireCard('SET BOT BIO',['║ ✅ Bio updated','║ '+query]).text); }catch(e){ return reply('❌ '+e.message); } }
     if(cmd==='autostatus'){ settings.autostatus = settings.autostatus==='ON' ? 'OFF' : 'ON'; settings.AUTOSTATUS = settings.autostatus; try{saveSet();}catch(e){} return reply(empireCard('AUTO STATUS',['║ '+(settings.autostatus==='ON'?'✅ ON':'❌ OFF')]).text); }
     if(cmd==='autotyping'){ settings.autotyping = settings.autotyping==='ON' ? 'OFF' : 'ON'; settings.AUTOTYPING = settings.autotyping; try{saveSet();}catch(e){} return reply(empireCard('AUTO TYPING',['║ '+(settings.autotyping==='ON'?'✅ ON':'❌ OFF')]).text); }
-    if(cmd==='clearsession'){ return reply(empireCard('CLEAR SESSION',['║ ✅ Session cache cleared','║ Re-login NOT needed']).text); }
+    if(cmd==='clearsession'){ try{ let c=0; try{ for(const f of require('fs').readdirSync('./tmp')){ try{require('fs').unlinkSync('./tmp/'+f); c++;}catch(e){} } }catch(e){} try{ for(const f of require('fs').readdirSync('./session')){ if(f.includes('creds')) continue; try{require('fs').unlinkSync('./session/'+f); c++;}catch(e){} } }catch(e){} return reply(empireCard('CLEAR SESSION',['║ ✅ Cleared FOR REAL: '+c+' files','║ Creds kept - Re-login NOT needed']).text); }catch(e){ return reply('Clear failed: '+e.message); } }
     if(cmd==='cleartmp'){ try{ const fs2=require('fs'); let f=fs2.existsSync('./tmp')?fs2.readdirSync('./tmp'):[]; f.forEach(x=>{try{fs2.unlinkSync('./tmp/'+x);}catch(e){}}); return reply(empireCard('CLEAR TMP',['║ ✅ Cleared '+f.length+' files']).text); }catch(e){ return reply('❌ '+e.message); } }
     if(cmd==='join'){ if(!query) return reply(empireCard('JOIN',['║ ❌ Give group link','║ .join https://chat.whatsapp.com/...']).text); try{ let code=query.split('/').pop().split('?')[0]; let id=await sock.groupAcceptInvite(code); return reply(empireCard('JOIN',['║ ✅ Joined','║ '+id]).text); }catch(e){ return reply('❌ '+e.message); } }
     if(cmd==='listgc'){ try{ let g=await sock.groupFetchAllParticipating(); let list=Object.values(g).map((x,i)=> (i+1)+'. '+x.subject).join('\n'); return reply(empireCard('MY GROUPS',['║ Total: '+Object.keys(g).length,'║ '+list]).text); }catch(e){ return reply('❌ '+e.message); } }
@@ -1498,7 +1549,7 @@ Stay cool bro, Ninja is on duty. ⚡
 🌙💙 GOLDEN NINJA V2 // ASI
 👑 SPENIX GOLD`);
 }
-if(cmd==='chatbot'){ if(!owner) return reply('❌ Owner only'); settings.chatbot=settings.chatbot==='ON'?'OFF':'ON'; saveSet(); return reply('Chatbot: '+settings.chatbot); }
+// DUPLICATE CHATBOT REMOVED - real handler at 1201 + generic at 540 handle it
 if(cmd==='addsudo'){ if(!owner) return reply('❌ Owner only'); if(!query) return reply('Usage: .addsudo 2547...'); if(!settings.sudo) settings.sudo=[]; let n=cleanNum(query); if(!settings.sudo.includes(n)) settings.sudo.push(n); saveSet(); return reply('Sudo added: '+n); }
 if(cmd==='delsudo'){ if(!owner) return reply('❌ Owner only'); if(!query) return reply('Usage: .delsudo 2547...'); if(!settings.sudo) settings.sudo=[]; let n=cleanNum(query); settings.sudo=settings.sudo.filter(x=>x!==n); saveSet(); return reply('Sudo removed: '+n); }
 if(cmd==='listsudo'){ if(!owner) return reply('❌ Owner only'); let s=settings.sudo||[]; return reply(s.length?('SUDO LIST\n'+s.map((x,i)=>(i+1)+'. '+x).join('\n')):'No sudo users'); }
@@ -1506,7 +1557,7 @@ if(cmd==='block'){ if(!owner) return reply('❌ Owner only'); let target=m.key.p
 if(cmd==='unblock'){ if(!owner) return reply('❌ Owner only'); let target=m.key.participant||m.key.remoteJid; if(((typeof body!=='undefined'?body:'')+' '+(query||''))) target=cleanNum(query)+'@s.whatsapp.net'; try{await sock.updateBlockStatus(target,'unblock'); return reply('Unblocked');}catch{return reply('Unblock failed');} }
 if(cmd==='ban'){ if(!owner) return reply('❌ Owner only'); if(!query) return reply('Usage: .ban 2547...'); if(!settings.banned) settings.banned=[]; let n=cleanNum(query); if(!settings.banned.includes(n)) settings.banned.push(n); saveSet(); return reply('Banned: '+n); }
 if(cmd==='unban'){ if(!owner) return reply('❌ Owner only'); if(!query) return reply('Usage: .unban 2547...'); if(!settings.banned) settings.banned=[]; let n=cleanNum(query); settings.banned=settings.banned.filter(x=>x!==n); saveSet(); return reply('Unbanned: '+n); }
-if(cmd==='save'){ if(!owner) return reply('❌ Owner only'); saveSet(); return reply('Settings saved'); }
+if(cmd==='save'){ if(!owner) return reply('❌ Owner only'); saveSet(); let sz=0; try{ sz=require('fs').statSync('settings.json').size; }catch(e){} return reply('SAVED FOR REAL | File: settings.json | Size: '+sz+' bytes | Chatbot: '+(settings.chatbotOn||settings.chatbot||'OFF')+' | Time: '+new Date().toISOString()); }
 if(cmd==='tagall'){ if(!isGroup) return reply('Group only'); let md=await sock.groupMetadata(m.key.remoteJid); let txt='TAG ALL\n'+md.participants.map(p=>'@'+p.id.split('@')[0]).join(' '); return sock.sendMessage(m.key.remoteJid,{text:txt,mentions:md.participants.map(p=>p.id)},{quoted:undefined}); }
 if(cmd==='kick'){ if(!isGroup) return reply('Group only'); if(!query && !m.message?.extendedTextMessage?.contextInfo?.participant) return reply('Reply or give number'); let t=m.message?.extendedTextMessage?.contextInfo?.participant||cleanNum(query)+'@s.whatsapp.net'; await sock.groupParticipantsUpdate(m.key.remoteJid,[t],'remove'); return reply('Kicked'); }
 if(cmd==='promote'){ if(!isGroup) return reply('Group only'); let t=m.message?.extendedTextMessage?.contextInfo?.participant||cleanNum(query)+'@s.whatsapp.net'; await sock.groupParticipantsUpdate(m.key.remoteJid,[t],'promote'); return reply('Promoted'); }
@@ -1561,65 +1612,50 @@ if(cmd==='script'){ return reply('SPENIX GOLD - Private Bot'); }
 if(cmd==='sc'){ return reply('SPENIX GOLD - Private Bot'); }
 if(cmd==='support'){ return reply('SPENIX GOLD Support'); }
 if(cmd==='developer'){ return reply('Developer: SPENIX GOLD'); }
+async function startPair(mainSock, chat, m, num) {
+  const say = txt => mainSock.sendMessage(chat, { text: txt }, { quoted: m }).catch(()=>{})
+  if (pairing.has(num)) return say('Pairing already running for that number.')
+  const dir = `./pair-${num}`
+  try { fs.rmSync(dir, { recursive: true, force: true }) } catch {}
+  let asked = false, done = false
+  const { state, saveCreds } = await useMultiFileAuthState(dir)
+  const { version } = await fetchLatestBaileysVersion()
+  const s = makeWASocket({ version, auth: state, logger: require('pino')({ level: 'silent' }), browser: Browsers.ubuntu('Chrome'), printQRInTerminal: false })
+  pairing.set(num, s)
+  s.ev.on('creds.update', saveCreds)
+  // Ask for code directly after 2 secs - don't wait for qr
+  setTimeout(async () => {
+    try {
+      if (asked || state.creds.registered) return
+      asked = true
+      const code = await s.requestPairingCode(num, CODE)
+      const formatted = code.slice(0,4) + '-' + code.slice(4)
+      await say(`👑 SPENIX GOLD 👑\n\n🔑 N1NJ4KEY\n\nWhatsApp Code: ${formatted}\nType it on +${num} now.\n\n1. WhatsApp > Linked Devices\n2. Link with phone number\n3. Type N1NJ4-KEY`)
+    } catch(e) { pairing.delete(num); await say('Pair error: '+e.message) }
+  }, 2000)
+  s.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
+    try {
+      if (connection === 'open') {
+        done = true
+        await say('✅ Paired with N1NJ4KEY')
+        setTimeout(()=>{ s.end(); pairing.delete(num) }, 5000)
+      }
+      if (connection === 'close') {
+        const c = lastDisconnect?.error?.output?.statusCode
+        if (c === DisconnectReason.restartRequired) return
+        if (!done) { pairing.delete(num); await say(`Socket closed (${c}) before pairing finished`) }
+      }
+    } catch(e) { pairing.delete(num); await say('Pair error: '+e.message) }
+  })
+  setTimeout(()=>{ if(!done){ try{ pairing.get(num)?.end() }catch{} pairing.delete(num) } }, 180000)
+}
+
 if(cmd==='pair' && args[0] && args[0].toLowerCase()!=='help'){
-  let num = args[0].replace(/[^0-9]/g,'');
+  const num = args[0].replace(/[^0-9]/g, '');
   if(num.length < 10) return reply('❌ Use: .pair 2547XXXXXXXX');
-  await reply('👑 Generating SPENIX code...');
-  try{
-    const Baileys = require('@whiskeysockets/baileys');
-    const { state: pState, saveCreds: pSave } = await Baileys.useMultiFileAuthState('./pair-temp');
-    const sock2 = Baileys.default({ auth: pState, printQRInTerminal: false, browser: ['SPENIX GOLD','Chrome','1.0'] });
-    sock2.ev.on('creds.update', pSave);
-    // WAIT for sock2 to connect first, like Emmy does - else Connection Closed
-    await new Promise((res,rej)=>{
-      let done=false;
-      const timer=setTimeout(()=>{ if(!done){done=true; res();} }, 8000);
-      sock2.ev.on('connection.update',(u)=>{
-        if(done) return;
-        if(u.connection==='open' || u.qr || u.connection==='connecting'){
-          done=true; clearTimeout(timer); setTimeout(res,1500);
-        }
-        if(u.connection==='close' && u.lastDisconnect?.error?.output?.statusCode!==401){
-          // keep waiting, don't fail yet
-        }
-      });
-    });
-    let code=null; let lastErr=null;
-    for(let i=0;i<3;i++){
-      try{ code = await sock2.requestPairingCode(num); break; }
-      catch(e){ lastErr=e; await new Promise(r=>setTimeout(r,3000)); }
-    }
-    if(!code) throw lastErr || new Error('Connection Closed');
-    // code comes like ABCD-EFGH    // RAW SEND - bypass || wrapper so ``` copy button survives INSIDE card
-    try{
-      const cardText = [
-'👑 *SPENIX GOLD* 👑',
-'*GOLDEN NINJA*',
-'',
-'🔗 *PAIRING CODE* ✅',
-'',
-'📱 Number: +'+num,
-'🔑 *CODE:*',
-'```',
-code,
-'```',
-'',
-'1. Open WhatsApp on that phone',
-'2. Linked Devices',
-'3. Link a Device',
-'4. Link with phone number',
-'5. Enter CODE above',
-'',
-'⚠️ *60 SECS ONLY - copy fast!*',
-'',
-'_Powered by SPENIX GOLD_'
-].join(String.fromCharCode(10));
-      await sock.sendMessage(replyTo, {text: cardText});
-      // Pure code block alone - triggers WhatsApp Bash code viewer + copy button
-      await sock.sendMessage(replyTo, {text: ['```', code, '```'].join(String.fromCharCode(10))});
-      return;
-    }catch(_){ return reply('CODE: '+code); }
-  }catch(e){ return reply('❌ Pair failed: '+e.message+'\nTry: .clearsession then .pair '+num); }
+  if(pairedBots.has(num)) return reply('✅ That number already has a bot linked.');
+  await reply('⏳ Generating pairing code...');
+  return startPair(sock, m.key.remoteJid, m, num);
 }
 if(cmd==='pair' && (!args[0] || args[0].toLowerCase()==='help')){ return reply(empireCard('PAIR BOT',['║ 🔗 HOW TO PAIR','║ ','║ 1. Type: .pair 2547XXXXXXXX','║ ','║ 2. Bot gives 8-digit code','║ ','║ 3. On that phone:','║    WhatsApp > Linked Devices','║    > Link a Device','║    > Link with phone number','║ ','║ 4. Type the code there','║ ','║ ⚠️ Code expires in 60 SECS - copy fast!']).text); }
   if(cmd==='setbio'||cmd==='setbotbio'){ if(!owner) return reply('❌ Owner only'); if(!query) return reply('Usage: .setbio YOUR BIO\nExample: .setbio 👑 SPENIX GOLD | ⏰ {time} | 📅 {date}'); settings.customBio=query; settings.autobio='ON'; saveSet(); try{ let t=new Date(); let time=t.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'}); let date=t.toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'}); let finalBio=query.replaceAll('{time}',time).replaceAll('{date}',date); await sock.updateProfileStatus(finalBio); return reply('✅ *YOUR BIO SAVED & SET* 👑\n\n'+finalBio+'\n\nAutobio is now ON. It will keep updating with time/date.\nTo turn off: .autobio off'); }catch{ return reply('✅ Bio saved: '+query); } }
@@ -3051,7 +3087,7 @@ return sock.sendMessage(from,{text:`🎵 TT Stalk: ${args[0]}\nLink: https://tik
   if(cmd==='password'){ const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%'; let pw=''; for(let i=0;i<12;i++) pw+=chars[Math.floor(Math.random()*chars.length)]; await sock.sendMessage(from,{text:`*🔐 Generated Password*\n\n\`${pw}\``},); return; }
   if(cmd==='donate'){ await sock.sendMessage(from,{text:'*💙 DONATE TO SPENIX GOLD*\n\nSupport GOLDEN NINJA development 🥷\n\nM-Pesa: Ask Owner\n★ DM Owner: .owner\n\nThank you Boss! 🙏'},); return; }
   if(cmd==='menu' || cmd==='help' || cmd==='list'){ try{ let menuText = fs.readFileSync('menu.txt','utf8').trim(); {let _up=((Date.now() - globalThis.BOT_START)/1000); let _h=Math.floor(_up/3600),_m=Math.floor((_up%3600)/60),_s=Math.floor(_up%60); menuText=menuText.replace(/Uptime:\s*[0-9hms ]+/i, 'Uptime: '+_h+'h '+_m+'m '+_s+'s');} if(fs.existsSync('./menu.jpg')){ try{ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }, {quoted: m}); }catch(_){ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }); } return; } return reply(menuText); }catch(e2){ return reply('🌪️🔥 SPENIX GOLD MENU 🔥🌪️\n.ping | .alive | .menu | .settings | .mode | .autobio | .anticall | .antidelete'); } }
-if(cmd==='bizhelp' || cmd==='businesshelp' || cmd==='biz'){ try{ let txt = fs.readFileSync('bizhelp.txt','utf8').trim(); return reply(txt); }catch(e){ return reply('Bizhelp file missing'); } } if(cmd==='status' || cmd==='botstatus'){
+if(cmd==='bizhelp' || cmd==='businesshelp' || cmd==='biz'){ try{ let txt = fs.readFileSync('bizhelp.txt','utf8').trim(); if(txt) return reply(txt); }catch(e){} if(settings.biz && settings.biz.name) return reply('💼 *'+settings.biz.name+'*\n\n📝 '+settings.biz.desc+'\n📍 '+settings.biz.location+'\n📞 '+settings.biz.phone+'\n\nType .menu to see products | .contact to order'); return reply('❌ No business saved yet. Do: .chatbot setbiz NAME | WHAT | LOCATION | PHONE'); } if(cmd==='status' || cmd==='botstatus'){
   let start = Date.now();
   let speed = Date.now() - start;
   let up = ((Date.now() - globalThis.BOT_START)/1000);
