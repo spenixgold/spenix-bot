@@ -101,7 +101,7 @@ const cleanNum=(s)=>s.replace(/[^0-9]/g,'').replace(/^0/,'254');
 function runtime(){ const s=Math.floor((Date.now() - globalThis.BOT_START)/1000); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60; return `${h}h ${m}m ${sec}s`; }
 async function start(){
  const {version}=await fetchLatestBaileysVersion();
- const {state,saveCreds}=await useMultiFileAuthState('/data/data/com.termux/files/home/spenix-bot-test/auth');
+ const {state,saveCreds}=await useMultiFileAuthState('/data/data/com.termux/files/home/spenix-bot/auth');
  const sock=makeWASocket({logger: require('pino')({level:'silent'}),version,auth:state,printQRInTerminal:true,browser:['Ubuntu','Chrome','131.0.6778.0'],connectTimeoutMs: 60000, keepAliveIntervalMs:5000,syncFullHistory:false,markOnlineOnConnect:true});
  sock.ev.on('creds.update',saveCreds);
     // PAIRING ONLY - TEMP FOR NEW NUMBER
@@ -1467,7 +1467,7 @@ if(cmd==='self'){ if(!owner) return reply('❌ Owner only'); settings.mode='self
     if(cmd==='forward'){ if(!query && !msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage) return reply('❌ Reply to a message + .forward jid'); try{ let ctx=msg?.message?.extendedTextMessage?.contextInfo; await sock.sendMessage(query||from,{forward:{key:ctx?.stanzaId?{remoteJid:from,id:ctx.stanzaId}:undefined,message:ctx?.quotedMessage}}); return reply(empireCard('FORWARD',['║ ✅ Forwarded']).text); }catch(e){ return reply('❌ '+e.message); } }
     if(cmd==='getprivacy'){ try{ let s=await sock.fetchPrivacySettings(true); return reply(empireCard('PRIVACY',['║ LastSeen: '+(s.last||'-'),'║ Profile: '+(s.profile||'-'),'║ About: '+(s.status||'-'),'║ ReadReceipts: '+(s.readreceipts||'-')]).text); }catch(e){ return reply('❌ '+e.message); } }
     if(cmd==='lastseen'){ if(!target) return reply('❌ Tag user'); try{ let s=await sock.fetchStatus(target); return reply(empireCard('LAST SEEN',['║ 👤 @'+tNum,'║ Status: '+(s?.status||'No status')]).text,{mentions:[target]}); }catch(e){ return reply('❌ '+e.message); } }
-    if(cmd==='mypp'){ try{ let url=await sock.profilePictureUrl(sender,'image'); return reply(empireCard('MY PP',['║ ✅ Your PP']).text); }catch(e){ return reply('❌ No PP / Private'); } }
+    if(cmd==='mypp'){ try{ let url=await sock.profilePictureUrl(sender,'image'); let buf=Buffer.from(await (await fetch(url)).arrayBuffer()); await sock.sendMessage(from,{image:buf,caption:'Your Profile Picture 👑'},{quoted:m}); }catch(e){ return reply('❌ No PP / Private'); } return; }
     if(cmd==='mystatus'){ try{ let s=await sock.fetchStatus(sender); return reply(empireCard('MY STATUS',['║ '+(s?.status||'No status')]).text); }catch(e){ return reply('❌ '+e.message); } }
     if(cmd==='read'){ try{ await sock.readMessages([msg.key]); return reply(empireCard('READ',['║ ✅ Marked as read']).text); }catch(e){ return reply('❌ '+e.message); } }
     if(cmd==='groupadd'){ if(!target) return reply('❌ Tag / number'); try{ await sock.groupParticipantsUpdate(from,[target],'add'); return reply(empireCard('GROUP ADD',['║ ✅ Added @'+tNum]).text,{mentions:[target]}); }catch(e){ return reply('❌ '+e.message); } }
@@ -1630,7 +1630,7 @@ async function startPair(mainSock, chat, m, num) {
       asked = true
       const code = await s.requestPairingCode(num, CODE)
       const formatted = code.slice(0,4) + '-' + code.slice(4)
-      await say(`╔════════════════════☆\n☆ 👑 SPENIX GOLD 👑 ☆\n╠════════════════════☆\n║ GOLDEN NINJA ☆\n║ ☆\n║ 🔗 PAIRING CODE ✅ ☆\n║ ☆\n║ 📱 Number: +${num} ☆\n║ 🔑 CODE: ☆\n║ ${formatted} ☆\n║ ☆\n║ 1. Open WhatsApp on that phone ☆\n║ 2. Linked Devices ☆\n║ 3. Link a Device ☆\n║ 4. Link with phone number ☆\n║ 5. Enter CODE above ☆\n║ ☆\n║ ⚠️ 60 SECS ONLY - copy fast! ☆\n╚════════════════════☆\nPowered by SPENIX GOLD`)
+      await say(`👑 SPENIX GOLD 👑\n\n🔑 N1NJ4KEY\n\nWhatsApp Code: ${formatted}\nType it on +${num} now.\n\n1. WhatsApp > Linked Devices\n2. Link with phone number\n3. Type N1NJ4-KEY`)
     } catch(e) { pairing.delete(num); await say('Pair error: '+e.message) }
   }, 2000)
   s.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
@@ -3174,3 +3174,11 @@ start()
         return null;
       }catch(e){ console.log('SETGCPP GETTER ERR', e.message); return null; }
     }
+;return reply(`🛡️ *ANTICALL: ` + (settings.anticall==='ON'?'ON ✅':'OFF ❌') + `*
+
+Not every call deserves your attention bro.
+Shadow Shield blocks calls automatically.
+
+To turn ON: .anticall on
+To turn OFF: .anticall off
+Set msg: .anticall set I am busy bro`);
