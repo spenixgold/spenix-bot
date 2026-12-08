@@ -329,6 +329,7 @@ const getRealNumber = (m) => {
   return '';
 };
 const owner = m.key.fromMe || sender.includes(OWNER_LID) || sender.includes(OWNER_NUMBER) || sender.includes(CREATOR_LID) || sender.includes(REAL_OWNER) || isOwnerJid(sender);  
+
 // AUTO-REPLY WHEN SOMEONE TAGS SPENIX - TOP
 try{
   const _ctx = m.message?.extendedTextMessage?.contextInfo || m.message?.imageMessage?.contextInfo || m.message?.videoMessage?.contextInfo || {};
@@ -538,6 +539,24 @@ if(_lines.length > 1){ await reply(`⚠️ *You sent ${_lines.length} commands i
 let _sp = _b.search(/\s/);
 let cmd = (_sp===-1 ? _b : _b.slice(0,_sp)).toLowerCase();
 console.log('>>> CMD REACHED', cmd, 'owner=', owner, 'from=', from);
+
+// === SPENIX DENY-REACT (owner + premium only, NOT menu) ===
+const DENY_OWNER_EMOJI = { vampire:'🧛', settings:'⚙️', anticall:'📵', mode:'👑', sudo:'🔐', broadcast:'📣', setprefix:'⚙️', delprefix:'⚙️', setpp:'🖼️', setbotbio:'✍️', autobio:'✍️', autostatus:'👀', autostatusreact:'❤️', autostatusemoji:'❤️', autotyping:'⌨️', autorecording:'🎙️', autoreact:'❤️', antidelete:'🗑️', chatbot:'🤖', schedule:'📅', filter:'🔍', persona:'🎭', ghost:'👻', antibot:'🤖', antilink:'🔗', welcome:'👋', goodbye:'👋', antitag:'🏷️', badword:'🤬', spam:'🚫', slowmode:'🐢', tagall:'📣', hidetag:'👻', createad:'📢', setbio:'✍️', setmenu:'📋', restart:'🔄', shutdown:'🛑', block:'🚫', unblock:'✅', addpremium:'💎', delpremium:'💎', addowner:'👑', delowner:'👑' };
+const DENY_OWNER_ALL = new Set([...Object.keys(DENY_OWNER_EMOJI), 'owner', 'eval', 'exec', 'pair', 'unpair', 'clearsession', 'setsudo', 'delsudo', 'antiviewonce', 'autostatusreact', 'autostatusemoji', 'antidelete', 'chatbot', 'mode', 'settings']);
+const DENY_PREMIUM_EMOJI = { gold:'🥇', vip:'💎', premium:'💎', fb:'📘' };
+try{
+  const _cmdName = (typeof cmd !== 'undefined' ? cmd : '').toString().toLowerCase();
+  const _isOwnerDeny = !owner && (DENY_OWNER_ALL.has(_cmdName) || DENY_OWNER_EMOJI[_cmdName]);
+  const _isPremiumDeny = false; // premium list check added next step - keep owner only for now
+  if(_isOwnerDeny){
+    const _em = DENY_OWNER_EMOJI[_cmdName] || '🔒';
+    try{ await sock.sendMessage(from, { react: { text: _em, key: m.key } }); }catch(e){}
+    const _box = '┏━━━━━━━━━━━━━━━━━━━━━━━' + "\n" + '┃ 🔒 *OWNER ONLY* 🔒' + "\n" + '┣━━━━━━━━━━━━━━━━━━━━━━━' + "\n" + '┃ ✦ Command : .' + _cmdName + "\n" + '┃ ✦ Owner   : SPENIX GOLD' + "\n" + '┃ ✦ Status  : ❌ Access Denied' + "\n" + '┃' + "\n" + '┃ ⚠️ You can\'t use this command.' + "\n" + '┃ 👑 Only the Owner can use it.' + "\n" + '┃ 💬 Type .menu to see what you CAN use.' + "\n" + '┗━━━━━━━━━━━━━━━━━━━━━━━';
+    await sock.sendMessage(from, { text: _box });
+    return;
+  }
+}catch(e){ console.log('DENY-REACT FAIL', e.message); }
+// === END DENY-REACT ===
 
 
 
