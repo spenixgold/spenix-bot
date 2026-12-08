@@ -86,7 +86,7 @@ globalThis.RULES = {
 globalThis.getWarns = (gid,uid)=> (globalThis.WARN_DB[gid+':'+uid]||0);
 globalThis.addWarn = (gid,uid)=> { let k=gid+':'+uid; globalThis.WARN_DB[k]=(globalThis.WARN_DB[k]||0)+1; try{ settings.WARN_DB=globalThis.WARN_DB; try{saveSet();}catch(e){} saveSet(); }catch(e){} return globalThis.WARN_DB[k]; };
 globalThis.clearWarns = (gid,uid)=> { let k=gid+':'+uid; delete globalThis.WARN_DB[k]; try{ settings.WARN_DB=globalThis.WARN_DB; try{saveSet();}catch(e){} saveSet(); }catch(e){} };
-globalThis.detectRule = (txt)=>{ txt=(txt||'').toLowerCase(); if(/porn|nude|sex|xxx|pornhub|onlyfans|nudes/.test(txt)) return 'adult'; if(/https?:\/\/|chat\.whatsapp\.com|t\.me\/|bit\.ly|free.*money|giveaway.*win|double.*money|betting|aviator/.test(txt)) return 'link'; if(/fuck|shit|bitch|bastard|idiot|stupid|mjinga|kuma|mkundu|ngombe|umbwa|malaya/.test(txt)) return 'insult'; if(/buy now|dm me.*price|selling|promo|advert|join my group|i sell/.test(txt)) return 'ads'; if(/raila|ruto|uda|azimio|kenya kwanza|election.*rigged|tribal|luo|kikuyu|kalenjin/.test(txt)) return 'politics'; if(/jesus.*fake|allah.*fake|mohammed.*fake|god.*stupid|church.*scam|pastor.*thief/.test(txt)) return 'religion'; if(/send me.*money|please.*airtime|nipe.*pesa|begging|help me.*m-pesa|tuma.*ksh/.test(txt)) return 'begging'; return null; };
+globalThis.detectRule = (txt)=>{ txt=(txt||'').toLowerCase(); if(/porn||nude||sex||xxx||pornhub||onlyfans||nudes/.test(txt)) return 'adult'; if(/https?:\/\/||chat\.whatsapp\.com||t\.me\/||bit\.ly||free.*money||giveaway.*win||double.*money||betting||aviator/.test(txt)) return 'link'; if(/fuck||shit||bitch||bastard||idiot||stupid||mjinga||kuma||mkundu||ngombe||umbwa||malaya/.test(txt)) return 'insult'; if(/buy now||dm me.*price||selling||promo||advert||join my group||i sell/.test(txt)) return 'ads'; if(/raila||ruto||uda||azimio||kenya kwanza||election.*rigged||tribal||luo||kikuyu||kalenjin/.test(txt)) return 'politics'; if(/jesus.*fake||allah.*fake||mohammed.*fake||god.*stupid||church.*scam||pastor.*thief/.test(txt)) return 'religion'; if(/send me.*money||please.*airtime||nipe.*pesa||begging||help me.*m-pesa||tuma.*ksh/.test(txt)) return 'begging'; return null; };
 
 const saveSet=()=>fs.writeFileSync('settings.json',JSON.stringify(settings));
 // PERSIST ALL - chatbot, shop, shop_open survive restart
@@ -161,10 +161,10 @@ try{ let _u=arguments[0]||{}; if(_u.action==='add' && globalThis.ANTIBOT_GROUPS 
       const num=String(user).split('@')[0];
       const mention='@'+num;
       if (action==='add') {
-        await sock.sendMessage(id,{text:`╔═══════════════╗\n  🤖 GOLDEN NINJA ☆\n╠───────────────╣\n║ WELCOME\n╠───────────────╣\n║ ║ ★ 👑 WELCOME WARRIOR 👑 ★\n║ ║\n║ ║ ★ Hello ${mention} ★\n║ ║ ★ Welcome To ${groupName} ★\n║ ║\n║ ║ 💬 Type .menu To Unlock The Kingdom\n║ ║\n║ ║ ⚡ GOLDEN NINJA V2\n╚═══════════════╝`,mentions:[user]});
+        await sock.sendMessage(id,{text:`╔═══════════════╗\n  🤖 GOLDEN NINJA ☆\n╠───────────────╣\n║ WELCOME\n╠───────────────╣\n║ ★ 👑 WELCOME WARRIOR 👑 ★\n║\n║ ★ Hello ${mention} ★\n║ ★ Welcome To ${groupName} ★\n║\n║ 💬 Type .menu To Unlock The Kingdom\n║\n║ ⚡ GOLDEN NINJA V2\n╚═══════════════╝`,mentions:[user]});
       }
       if (action==='remove') {
-        await sock.sendMessage(id,{text:`╔═══════════════╗\n  🤖 GOLDEN NINJA ☆\n╠───────────────╣\n║ GOODBYE\n╠───────────────╣\n║ ║ ★ 👑 GOODBYE WARRIOR 👑 ★\n║ ║\n║ ║ ★ ${mention} Left ${groupName} ★\n║ ║ ★ We Will Miss You ★\n║ ║\n║ ║ ⚡ GOLDEN NINJA V2\n╚═══════════════╝`,mentions:[user]});
+        await sock.sendMessage(id,{text:`╔═══════════════╗\n  🤖 GOLDEN NINJA ☆\n╠───────────────╣\n║ GOODBYE\n╠───────────────╣\n║ ★ 👑 GOODBYE WARRIOR 👑 ★\n║\n║ ★ ${mention} Left ${groupName} ★\n║ ★ We Will Miss You ★\n║\n║ ⚡ GOLDEN NINJA V2\n╚═══════════════╝`,mentions:[user]});
       }
     }
   } catch(e){ console.log('welcome error',e.message) }
@@ -179,7 +179,7 @@ setInterval(async ()=>{
     const now = new Date();
     const time = now.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
     const date = now.toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'});
-    let tmpl = settings.customBio || `🥷 GOLDEN NINJA V2 | 👑 SPENIX GOLD | ⏰ {time} | 📅 {date} | 🌪️ GOLD STORM`;
+    let tmpl = settings.customBio || `🥷 GOLDEN NINJA V2 || 👑 SPENIX GOLD || ⏰ {time} || 📅 {date} || 🌪️ GOLD STORM`;
     const bio = tmpl.replaceAll('{time}', time).replaceAll('{date}', date);
     await sock.updateProfileStatus(bio);
     console.log('AUTOBIO UPDATED', bio);
@@ -218,7 +218,7 @@ sock.ev.on('messages.update', async (updates) => {
       let target = jid; // always resend in same chat
       let senderName = String(who).split('@')[0];
       let msgText = cached ? cached.text : '(Original text not cached - bot was offline / message too old)';
-      if(/https?:\/\/|whatsapp\.com\/channel|wa\.me|t\.me|chat\.whatsapp\.com/i.test(typeof msgText!=='undefined'?msgText:'')) msgText='[LINK REMOVED - ANTILINK 🔗]'; let out = '🛡️ *MESSAGE DELETED* 🥷\n━━━━━━━━━━━━━━━━━━━\n\n👤 From: @'+senderName+'\n📍 Chat: '+jid+'\n🕒 Time: '+(cached?cached.time:'unknown')+'\n\n💬 *Deleted Message: [LINK REMOVED IF ANY]*\n'+msgText+'\n\n━━━━━━━━━━━━━━━━━━━\n🌙💙 GOLDEN NINJA V2 // ASI\n👑 SPENIX GOLD';
+      if(/https?:\/\/||whatsapp\.com\/channel||wa\.me||t\.me||chat\.whatsapp\.com/i.test(typeof msgText!=='undefined'?msgText:'')) msgText='[LINK REMOVED - ANTILINK 🔗]'; let out = '🛡️ *MESSAGE DELETED* 🥷\n\nTo turn ON: .anticall on\nTo turn OFF: .anticall off\nCurrent: __STATUS__\n━━━━━━━━━━━━━━━━━━━\n\n👤 From: @'+senderName+'\n📍 Chat: '+jid+'\n🕒 Time: '+(cached?cached.time:'unknown')+'\n\n💬 *Deleted Message: [LINK REMOVED IF ANY]*\n'+msgText+'\n\n━━━━━━━━━━━━━━━━━━━\n🌙💙 GOLDEN NINJA V2 // ASI\n👑 SPENIX GOLD';
       try{ await sock.sendMessage(target, {text: out, mentions:[who], linkPreview:false}); }catch(e){ console.log('ANTIDELETE SEND FAIL', e.message); try{ await sock.sendMessage(jid, {text: out, mentions:[who], linkPreview:false}); }catch(_){} }
       _delCache.delete(id);
     }
@@ -280,31 +280,22 @@ const from=m.key.remoteJid; const isGroup=from.endsWith('@g.us');
 }; // QUOTED ON - with fallback
 const OWNER_LID = '105106993356898';
 
-    // ANTIBOT ANY-BOT - WARN 1X THEN KICK - uses raw (body not defined yet here)
-    try{
-      if(from.endsWith('@g.us') && !m.key.fromMe && (globalThis.ANTIBOT_GROUPS||new Set()).has(from)){
-        let _cap = m.message?.imageMessage?.caption || m.message?.videoMessage?.caption || '';
-        let _txt = (raw||'') + ' ' + _cap;
-        let _hasButton = !!(m.message?.buttonsMessage || m.message?.listMessage || m.message?.templateMessage || m.message?.buttonsResponseMessage || m.message?.listResponseMessage);
-        let _hasBoxMenu = /╭|╰|│.*◆|╔.*╗|╚.*╝/.test(_txt) && _txt.length > 200;
-        let _isMyBot = !!m.key.fromMe;
-        let _isAnyBot = !_isMyBot && (_hasButton || _hasBoxMenu || _botWords>=1 || /\b(bot|BOT)\b.*(menu|alive|ping|owner|prefix|version)/i.test(_txt) || /POWERED BY|DEVELOPER:|BOT VERSION|MADE BY/i.test(_txt));
-        let _isOwnerNormal = sender.includes('254745325645') && !_hasButton && _botWords < 2;
-        if(_isAnyBot && !_isOwnerNormal){
-          let _key = from+'|'+sender;
-          if(!global.antibotWarned[_key]){
-            global.antibotWarned[_key]=1;
-            try{ await sock.sendMessage(from,{delete:m.key}); }catch(_){}
-            return reply('⚠️ *WARN 1/1 ANTIBOT*\n👤 @'+sender.split('@')[0]+'\n🛡️ Bot detected. Next bot message = KICK\n👑 GOLDEN EMPIRE protected');
-          } else {
-            delete global.antibotWarned[_key];
-            try{ await sock.sendMessage(from,{delete:m.key}); }catch(_){}
-            try{ await sock.groupParticipantsUpdate(from,[sender],'remove'); }catch(_){}
-            return reply('🥾 *ANTIBOT KICKED*\n👤 @'+sender.split('@')[0]+'\n❌ Ignored WARN 1/1 - No bots allowed');
-          }
-        }
-      }
-    }catch(e){ console.log('ANTIBOT ERR', e.message); }
+    // ANTIBOT ANY-BOT - WARN 1X THEN KICK
+try{
+  if(from.endsWith('@g.us') && !m.key.fromMe && (globalThis.ANTIBOT_GROUPS||new Set()).has(from)){
+    let _key = from + '|' + sender;
+    if(!global.antibotWarned) global.antibotWarned = {};
+    if(!global.antibotWarned[_key]){
+      global.antibotWarned[_key] = 1;
+      return reply('WARN 1/1 ANTIBOT\n@'+sender.split('@')[0]+'\nBot detected. Next bot message = KICK');
+    } else {
+      delete global.antibotWarned[_key];
+      try{ await sock.sendMessage(from,{delete:m.key}); }catch(_){}
+      try{ await sock.groupParticipantsUpdate(from,[sender],'remove'); }catch(_){}
+      return reply('ANTIBOT KICKED\n@'+sender.split('@')[0]+'\nIgnored WARN - No bots allowed');
+    }
+  }
+}catch(e){ console.log('ANTIBOT ERR', e.message); }
 const OWNER_NUMBER = '254745325645';
 const _lidCache={};
 async function resolvePN(sock,m){ const pn=getRealNumber(m); const raw=m.key?.remoteJid||''; if(!raw.endsWith('@lid')) return pn; const lid=raw.split('@')[0]; if(_lidCache[lid]) return _lidCache[lid]; try{ const q=new USyncQuery().withContactProtocol().withLIDProtocol().withUser(new USyncUser().withId(raw)); const res=await sock.executeUSyncQuery(q);  const hit=(res?.list||[])[0]; const maybe=hit?.id?.split('@')[0]?.replace(/[^0-9]/g,''); if(maybe && maybe!==lid && maybe.length>=10){ _lidCache[lid]=maybe; return maybe; } }catch(e){ console.log('FAIL USYNC',e.message); } return pn; } // <-- REPLACE with your real number e.g. REAL_OWNER
@@ -388,7 +379,7 @@ let body=raw;
             try{ await sock.sendMessage(from, {delete: m.key}); }catch(e){}
             await sock.sendMessage(from, {text:'🚫 *STICKER BLOCKED* 🚫\n\n👤 @'+sender.split('@')[0]+'\n📜 No Stickers - .nosticker is ON', mentions:[sender]}, {quoted: m});
           } else {
-            let _k='STK|'+from+'|'+sender;
+            let _k='STK||'+from+'||'+sender;
             if(!globalThis.FLOOD) globalThis.FLOOD={};
             if(!globalThis.FLOOD[_k]) globalThis.FLOOD[_k]=[];
             globalThis.FLOOD[_k].push(_now);
@@ -406,7 +397,7 @@ let body=raw;
 
         // --- 2. FLOOD - 5 msgs in 10 sec ---
         else if(_raw && !_raw.startsWith('.') && !_raw.startsWith('!')){
-          let _k2 = from+'|'+sender; let _spamOn = globalThis.PUNISH_ADMINS || (globalThis.SPAM_GROUPS && globalThis.SPAM_GROUPS.has(from));
+          let _k2 = from+'||'+sender; let _spamOn = globalThis.PUNISH_ADMINS || (globalThis.SPAM_GROUPS && globalThis.SPAM_GROUPS.has(from));
           if(!globalThis.FLOOD) globalThis.FLOOD={};
           if(!globalThis.FLOOD[_k2]) globalThis.FLOOD[_k2]=[];
           globalThis.FLOOD[_k2].push(_now);
@@ -420,7 +411,7 @@ let body=raw;
             await sock.sendMessage(from, {text:_m, mentions:[sender]}, {quoted: m});
           } else {
             // --- 3. LINK / INSULT / ADULT / POLITICS etc via detectRule ---
-            let _linkOn = globalThis.ANTILINK_GROUPS && globalThis.ANTILINK_GROUPS.has(from); let _tagOn = globalThis.ANTITAG_GROUPS && globalThis.ANTITAG_GROUPS.has(from); let _slowSec = globalThis.SLOWMODE_GROUPS ? globalThis.SLOWMODE_GROUPS[from] : 0; let _isLink = /(https?:\/\/|www\.|wa\.me\/|t\.me\/|chat\.whatsapp\.com)/i.test(_raw); let _mentions = (m.message && m.message.extendedTextMessage && m.message.extendedTextMessage.contextInfo && m.message.extendedTextMessage.contextInfo.mentionedJid) ? m.message.extendedTextMessage.contextInfo.mentionedJid.length : 0; let _isMassTag = _tagOn && (_mentions>=5 || _raw.includes('@all') || _raw.includes('@everyone')); if(!owner && (_linkOn && _isLink || _isMassTag)){ let _c2 = globalThis.addWarn ? globalThis.addWarn(from, sender) : 1; try{ await sock.sendMessage(from, {delete: m.key}); }catch(e){} let _m2 = '⚠️ *RULE BREAK - AUTO* ⚠️\n👤 @'+sender.split('@')[0]+'\n📜 Rule: '+(_isMassTag?'No Mass Tag':'No Links')+'\n⚠️ Warns: '+_c2+'/3\n'; if(_c2>=3){ try{ await sock.groupParticipantsUpdate(from,[sender],'remove'); _m2+='🚫 KICKED - 3/3'; globalThis.clearWarns(from,sender); }catch(e){ _m2+='❌ Could not kick - Bot must be ADMIN'; } } await sock.sendMessage(from, {text:_m2, mentions:[sender]}, {quoted: m}); return; } if(_slowSec && !owner){ globalThis._SLOW=globalThis._SLOW||{}; globalThis._SLOW[from]=globalThis._SLOW[from]||{}; let _last=globalThis._SLOW[from][sender]||0; if(_now-_last<_slowSec*1000){ try{ await sock.sendMessage(from, {delete: m.key}); }catch(e){} await sock.sendMessage(from, {text:'🐢 *SLOWMODE* 🐢\n👤 @'+sender.split('@')[0]+'\n📜 Wait '+_slowSec+'s between msgs', mentions:[sender]}, {quoted: m}); return; } globalThis._SLOW[from][sender]=_now; } let _rule = owner ? null : (globalThis.detectRule ? globalThis.detectRule(_raw) : null);
+            let _linkOn = globalThis.ANTILINK_GROUPS && globalThis.ANTILINK_GROUPS.has(from); let _tagOn = globalThis.ANTITAG_GROUPS && globalThis.ANTITAG_GROUPS.has(from); let _slowSec = globalThis.SLOWMODE_GROUPS ? globalThis.SLOWMODE_GROUPS[from] : 0; let _isLink = /(https?:\/\/||www\.||wa\.me\/||t\.me\/||chat\.whatsapp\.com)/i.test(_raw); let _mentions = (m.message && m.message.extendedTextMessage && m.message.extendedTextMessage.contextInfo && m.message.extendedTextMessage.contextInfo.mentionedJid) ? m.message.extendedTextMessage.contextInfo.mentionedJid.length : 0; let _isMassTag = _tagOn && (_mentions>=5 || _raw.includes('@all') || _raw.includes('@everyone')); if(!owner && (_linkOn && _isLink || _isMassTag)){ let _c2 = globalThis.addWarn ? globalThis.addWarn(from, sender) : 1; try{ await sock.sendMessage(from, {delete: m.key}); }catch(e){} let _m2 = '⚠️ *RULE BREAK - AUTO* ⚠️\n👤 @'+sender.split('@')[0]+'\n📜 Rule: '+(_isMassTag?'No Mass Tag':'No Links')+'\n⚠️ Warns: '+_c2+'/3\n'; if(_c2>=3){ try{ await sock.groupParticipantsUpdate(from,[sender],'remove'); _m2+='🚫 KICKED - 3/3'; globalThis.clearWarns(from,sender); }catch(e){ _m2+='❌ Could not kick - Bot must be ADMIN'; } } await sock.sendMessage(from, {text:_m2, mentions:[sender]}, {quoted: m}); return; } if(_slowSec && !owner){ globalThis._SLOW=globalThis._SLOW||{}; globalThis._SLOW[from]=globalThis._SLOW[from]||{}; let _last=globalThis._SLOW[from][sender]||0; if(_now-_last<_slowSec*1000){ try{ await sock.sendMessage(from, {delete: m.key}); }catch(e){} await sock.sendMessage(from, {text:'🐢 *SLOWMODE* 🐢\n👤 @'+sender.split('@')[0]+'\n📜 Wait '+_slowSec+'s between msgs', mentions:[sender]}, {quoted: m}); return; } globalThis._SLOW[from][sender]=_now; } let _rule = owner ? null : (globalThis.detectRule ? globalThis.detectRule(_raw) : null);
                             if(_rule && _rule!=='insult' && !globalThis.PUNISH_ADMINS) _rule = null;
             if(_rule){
               let _R = globalThis.RULES[_rule];
@@ -491,7 +482,7 @@ let body=raw;
         }
       }
     }catch(e){ console.log('AFK brute err', e.message); }
-    body = body.trim(); console.log('BODY:', JSON.stringify(body), '| replyTo:', replyTo, '| prefix:', settings.prefix);
+    body = body.trim(); console.log('BODY:', JSON.stringify(body), '|| replyTo:', replyTo, '|| prefix:', settings.prefix);
   // chatbot auto-reply - REAL AI, English main
 if(globalThis.chatbotOn===undefined) globalThis.chatbotOn=true;
 if(globalThis.chatbotOn && raw && !raw.startsWith('.')){
@@ -503,7 +494,7 @@ if(globalThis.chatbotOn && raw && !raw.startsWith('.')){
   if(hist[key].length > 10) hist[key] = hist[key].slice(-10);
   let r = "";
   try{
-    const _biz2 = settings.biz || {}; const _mode2 = settings.chatMode || 'normal'; const prompt = ("MODE=" + _mode2 + " BUSINESS_NAME=" + (_biz2.name||'none') + " BUSINESS_DESC=" + (_biz2.desc||'') + " BUSINESS_LOCATION=" + (_biz2.location||'') + " BUSINESS_PHONE=" + (_biz2.phone||'') + " IF_MODE_IS_business_THEN_you_MUST_act_professional_business_assistant_greet_Hello_welcome_to_BUSINESS_NAME_never_say_yo_bro_sawa_IF_MODE_IS_normal_THEN_talk_like_Kenyan_bro. " + "You are GOLDEN NINJA, a helpful AI like ChatGPT / Claude / Meta AI for SPENIX GOLD on WhatsApp. RULES: 1) MAIN LANGUAGE IS ENGLISH - always reply in clear natural English. Only use another language if user EXPLICITLY asks you to. 2) UNDERSTAND broken English / slang: yoh=yo, yooh=hey, gud en yu=I'm good and you, yu gud=are you good. Do NOT echo user words like 'Umesema yu gud'. 3) Talk like a real human, warm, a bit funny. Short for small talk, longer for what/why/how. 4) Never say 'tell me more, I'm listening' or 'Interesting, go on'. Conversation: " + hist[key].slice(-10).map(m=>m.role+": "+m.content).join(" | ") + " | User now: " + raw + " | Reply in English:");
+    const _biz2 = settings.biz || {}; const _mode2 = settings.chatMode || 'normal'; const prompt = ("MODE=" + _mode2 + " BUSINESS_NAME=" + (_biz2.name||'none') + " BUSINESS_DESC=" + (_biz2.desc||'') + " BUSINESS_LOCATION=" + (_biz2.location||'') + " BUSINESS_PHONE=" + (_biz2.phone||'') + " IF_MODE_IS_business_THEN_you_MUST_act_professional_business_assistant_greet_Hello_welcome_to_BUSINESS_NAME_never_say_yo_bro_sawa_IF_MODE_IS_normal_THEN_talk_like_Kenyan_bro. " + "You are GOLDEN NINJA, a helpful AI like ChatGPT / Claude / Meta AI for SPENIX GOLD on WhatsApp. RULES: 1) MAIN LANGUAGE IS ENGLISH - always reply in clear natural English. Only use another language if user EXPLICITLY asks you to. 2) UNDERSTAND broken English / slang: yoh=yo, yooh=hey, gud en yu=I'm good and you, yu gud=are you good. Do NOT echo user words like 'Umesema yu gud'. 3) Talk like a real human, warm, a bit funny. Short for small talk, longer for what/why/how. 4) Never say 'tell me more, I'm listening' or 'Interesting, go on'. Conversation: " + hist[key].slice(-10).map(m=>m.role+": "+m.content).join(" || ") + " || User now: " + raw + " || Reply in English:");
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { "Authorization": `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
@@ -513,8 +504,8 @@ if(globalThis.chatbotOn && raw && !raw.startsWith('.')){
   }catch(e){ console.log("AI ERR", e.message); }
   if(!r){
     const low = raw.toLowerCase();
-    if(/yu gud|gud en yu|how are/.test(low)) r = "Yeah I'm good bro, thanks for asking. How are you doing?";
-    else if(/yoh|yooh|hey|hi|hello/.test(low)) r = "Hey, what's up? How's it going?";
+    if(/yu gud||gud en yu||how are/.test(low)) r = "Yeah I'm good bro, thanks for asking. How are you doing?";
+    else if(/yoh||yooh||hey||hi||hello/.test(low)) r = "Hey, what's up? How's it going?";
     else r = "Yeah I hear you. What do you mean by that?";
   }
   hist[key].push({role:"assistant", content: r});
@@ -576,14 +567,14 @@ globalThis.SPENIX_EMOJIS=[]; try{ SPENIX_EMOJIS=require('fs').readFileSync('./sp
       }
       if(a==='on'){ settings.autostatusReact='ON'; try{saveSet();}catch(e){} return reply(empireCard('STATUS REACT',['║ ❤️ Auto Status React','║ Bot will VIEW + REACT to every status','║','║ ✅ TURNED ON','║ Emoji: '+(settings.autostatusEmoji||SPENIX_EMOJIS[Math.floor(Math.random()*SPENIX_EMOJIS.length)]),'║ Change emoji: .autostatusemoji 😍']).text); }
       if(a==='off'){ settings.autostatusReact='OFF'; try{saveSet();}catch(e){} return reply(empireCard('STATUS REACT',['║ ❤️ Auto Status React','║ Bot will VIEW + REACT to every status','║','║ ❌ TURNED OFF','║ Now: View only, no react']).text); }
-      return reply(empireCard('STATUS REACT',['║ ❤️ Auto Status React','║ View + React to status automatically','║','║ 📊 Current: '+((settings.autostatusReact||'OFF')==='ON'?'✅ ON':'❌ OFF'),'║ 🎭 Emoji: '+(settings.autostatusEmoji||SPENIX_EMOJIS[Math.floor(Math.random()*SPENIX_EMOJIS.length)]),'║','║ To turn ON:  .autostatusreact on','║ To turn OFF: .autostatusreact off','║ Change emoji: .autostatusemoji 😍']).text);
+      return reply(empireCard('STATUS REACT',['║ ❤️ Auto Status React','║ View + React to status automatically','║','║ 📊 Current: '+((settings.autostatusReact||'OFF')==='ON'?'✅ ON':'❌ OFF'),'║ 🎭 Emoji: '+(settings.autostatusEmoji||SPENIX_EMOJIS[Math.floor(Math.random()*SPENIX_EMOJIS.length)]),'║','To turn ON:  .autostatusreact on','To turn OFF: .autostatusreact off','║ Change emoji: .autostatusemoji 😍']).text);
     }
     if(['autostatus','autotyping','autoreact','autorecording','autobio','antidelete','chatbot'].includes(cmd)){
       let a=(args[0]||'').toLowerCase();
       let map={
-        autostatus:['AUTO STATUS','👁️ Status Watcher','Views all your contacts status automatically, so you dont have to open one by one.'],
-        autotyping:['AUTO TYPING','⌨️ Auto Typing','Shows "typing..." in chats when bot is working, looks human.'],
-        autoreact:['AUTO REACT','❤️ Auto React','Auto reacts with 150 random emojis to every message.'],
+        autostatus:['AUTO STATUS','👁️ Status Watcher','Automatically views statuses from your contacts, so you stay updated without opening each one manually. When ON, your bot checks statuses in the background.'],
+        autotyping:['AUTO TYPING','⌨️ Auto Typing','Shows a typing indicator while the bot is processing, so chats feel natural and the other person knows a reply is coming.'],
+        autoreact:['AUTO REACT','❤️ Auto React','Automatically reacts to incoming messages with an emoji. It makes the bot feel alive and responsive, without you doing anything.'],
         autorecording:['AUTO RECORDING','🎤 Auto Recording','Shows "recording..." instead of typing, looks like voice note.'],
         autobio:['AUTO BIO','📝 Auto Bio','Changes your bio automatically with time/date, keeps profile fresh.'],
         antidelete:['ANTI DELETE','🛡️ Anti Delete','Catches deleted messages and resends them to you, nobody can hide.'],
@@ -595,9 +586,9 @@ globalThis.SPENIX_EMOJIS=[]; try{ SPENIX_EMOJIS=require('fs').readFileSync('./sp
       if(a==='on'){ settings[key]='ON'; if(cmd==='chatbot'){settings.chatbotOn=true; globalThis.chatbotOn=true;} try{saveSet();}catch(e){} return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ ✅ TURNED ON','║ Now: '+desc]).text); }
       if(a==='off'){ settings[key]='OFF'; if(cmd==='chatbot'){settings.chatbotOn=false; globalThis.chatbotOn=false;} try{saveSet();}catch(e){} return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ ❌ TURNED OFF','║ Now: Bot will NOT '+desc.toLowerCase()]).text); }
       // no arg = explain + current + usage
-      if(cmd==='autoreact'){ return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','║ 🎭 150 Emojis: ❤️ 😍 🔥 👑 🥷 💻 🤖 🚀 ⚡ 🛡️ + 140 more','║ 📋 List: .autoreactlist','║ Fix one: .autoreactemoji 🔥','║','║ To turn ON:  .autoreact on','║ To turn OFF: .autoreact off']).text); }
-      if(cmd==='chatbot' && !['business','normal','setbiz','mybiz','delbiz'].includes(a)){ return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','║ To turn ON:  .chatbot on','║ To turn OFF: .chatbot off','║','║ 💼 Business:','║ ➤ .chatbot setbiz - save business','║ ➤ .chatbot mybiz - show business','║ ➤ .chatbot delbiz - delete business','║','║ ➤ .chatbot business - business mode','║ ➤ .chatbot normal - normal mode']).text); }
-if(cmd==='chatbot' && ['business','normal','setbiz','mybiz','delbiz'].includes(a)){ /* fall through to real chatbot at 1201 */ } else { return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','║ To turn ON:  .'+cmd+' on','║ To turn OFF: .'+cmd+' off']).text); }
+      if(cmd==='autoreact'){ return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','║ 🎭 150 Emojis: ❤️ 😍 🔥 👑 🥷 💻 🤖 🚀 ⚡ 🛡️ + 140 more','║ 📋 List: .autoreactlist','║ Fix one: .autoreactemoji 🔥','║','To turn ON:  .autoreact on','To turn OFF: .autoreact off']).text); }
+      if(cmd==='chatbot' && !['business','normal','setbiz','mybiz','delbiz'].includes(a)){ return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','To turn ON:  .chatbot on','To turn OFF: .chatbot off','║','║ 💼 Business:','║ ➤ .chatbot setbiz - save business','║ ➤ .chatbot mybiz - show business','║ ➤ .chatbot delbiz - delete business','║','║ ➤ .chatbot business - business mode','║ ➤ .chatbot normal - normal mode']).text); }
+if(cmd==='chatbot' && ['business','normal','setbiz','mybiz','delbiz'].includes(a)){ /* fall through to real chatbot at 1201 */ } else { return reply(empireCard(title,['║ '+icon,'║ '+desc,'║','║ 📊 Current: '+(cur==='ON'?'✅ ON':'❌ OFF'),'║','To turn ON:  .'+cmd+' on','To turn OFF: .'+cmd+' off']).text); }
     }
 // ===== EMPIRE GROUP COMMANDS - CARDS =====
     if(cmd==='poll'){
@@ -605,9 +596,9 @@ if(cmd==='chatbot' && ['business','normal','setbiz','mybiz','delbiz'].includes(a
       let _multi = 1;
       if(_raw.includes('--multi2')){ _multi=2; _raw=_raw.replace('--multi2','').trim(); }
       else if(_raw.includes('--multi')){ _multi=99; _raw=_raw.replace('--multi','').trim(); }
-      let _parts = _raw.split('|').map(s=>s.trim()).filter(Boolean);
+      let _parts = _raw.split('||').map(s=>s.trim()).filter(Boolean);
       let _q = _parts.shift()||'Poll';
-      if(_parts.length < 2) return reply('❌ Usage: .poll Question | Opt1 | Opt2\nMulti: .poll --multi Question | Opt1 | Opt2');
+      if(_parts.length < 2) return reply('❌ Usage: .poll Question || Opt1 || Opt2\nMulti: .poll --multi Question || Opt1 || Opt2');
       try{
         await sock.sendMessage(from, { poll: { name: _q, values: _parts, selectableCount: (_multi===99 ? _parts.length : _multi) } });
       }catch(e){ console.log('POLL ERR', e.message); return reply('❌ Poll failed: '+e.message); }
@@ -635,7 +626,7 @@ if(['add','kick','kickall','promote','demote','mute','unmute','lockgroup','unloc
           await sock.sendMessage(from, {text:'🚫 *STICKER BLOCKED* 🚫\n\n👤 @'+sender.split('@')[0]+'\n📜 Rule: No Stickers - .nosticker is ON\nUse .warn if it was nude to kick', mentions:[sender]}, {quoted: m});
         }
         // B) Sticker with dirty caption = ADULT = instant kick
-        else if(/porn|nude|sex|xxx|onlyfans|nudes|kuma|mkundu/.test(_stickerText)){
+        else if(/porn||nude||sex||xxx||onlyfans||nudes||kuma||mkundu/.test(_stickerText)){
           let _c = 1;
           try{ await sock.sendMessage(from, {delete: m.key}); }catch(e){}
           try{ await sock.groupParticipantsUpdate(from,[sender],'remove'); }catch(e){}
@@ -643,7 +634,7 @@ if(['add','kick','kickall','promote','demote','mute','unmute','lockgroup','unloc
         }
         // C) Sticker spam - 3 stickers in 30 sec = warn (stricter than text)
         else {
-          let _now=Date.now(); let _k='STK|'+from+'|'+sender;
+          let _now=Date.now(); let _k='STK||'+from+'||'+sender;
           if(!globalThis.FLOOD[_k]) globalThis.FLOOD[_k]=[];
           globalThis.FLOOD[_k].push(_now);
           globalThis.FLOOD[_k]=globalThis.FLOOD[_k].filter(t=>_now-t<30000);
@@ -662,7 +653,7 @@ if(['add','kick','kickall','promote','demote','mute','unmute','lockgroup','unloc
     try{
       if(from && from.endsWith('@g.us') && globalThis.PUNISH_ADMINS){
         let _now = Date.now();
-        let _key = from + '|' + sender;
+        let _key = from + '||' + sender;
         if(!globalThis.FLOOD[_key]) globalThis.FLOOD[_key]=[];
         globalThis.FLOOD[_key].push(_now);
         // Keep only last 10 seconds
@@ -784,7 +775,6 @@ const MYWAY = {
 
 🛡️ MESSAGE GUARDIAN
 
-Hey Ninja! 👋
 
 You know when someone sends you a message then quickly deletes it? And you're like "what did they say??"
 
@@ -810,46 +800,29 @@ Stay in control bro. Nothing deletes without you knowing. 🥷
 ━━━━━━━━━━━━━━━━━━━
 🌙💙 GOLDEN NINJA V2 // ASI
 👑 SPENIX GOLD`,
-"anticall": `亗👑 GOLDEN NINJA 🥷亗
-⚜️ SPENIX GOLD TECHNOLOGIES ⚜️
-━━━━━━━━━━━━━━━━━━━
-
-🥷 SHADOW SHIELD
-
-Hey Ninja! 👋
-
-Not every call deserves your attention bro.
-
-Some people just call to disturb. Shadow Shield blocks those calls for you automatically, so your phone stays peaceful.
-
-⚙️ YOUR SETTINGS RIGHT NOW
-◈ Protection: \__STATUS__
-◈ Custom Message: NOT SET
-
-📝 WHAT YOU CAN TYPE
-➤ .anticall on
-   Turn ON — block calls automatically
-
-➤ .anticall off
-   Turn OFF — allow calls again
-
-➤ .anticall set <message>
-   Your own reply to callers. Example: .anticall set I'm busy bro
-
-➤ .anticall reset
-   Back to normal reply
-
-Your peace matters bro. Let the Shield handle it. 🖤
-━━━━━━━━━━━━━━━━━━━
-🌙💙 GOLDEN NINJA V2 // ASI
-👑 SPENIX GOLD`,
+"anticall": `╔══════════════════════════════☆
+║ ☆ 🤖 GOLDEN NINJA ☆
+╔══════════════════════════════☆
+║ ⚜️ SPENIX GOLD TECHNOLOGIES ⚜️ ☆
+║═══════════════════════════════☆
+║ ☆
+║ 🥷 SHADOW SHIELD ☆
+║ ☆
+║ ☆
+║ Blocks unwanted calls. ☆
+║ ☆
+║ When ON, calls rejected. ☆
+║ To turn ON: .anticall on ☆
+║ To turn OFF: .anticall off ☆
+║ 📊 Current: __STATUS__ ☆
+╚══════════════════════════════☆`,
 "autostatus": `亗👑 GOLDEN NINJA 🥷亗
 ⚜️ SPENIX GOLD TECHNOLOGIES ⚜️
 ━━━━━━━━━━━━━━━━━━━
 
 👁️ STATUS WATCHER
 
-Hey Ninja! 🌙
+Hey Boss 👑 — Anti-Call Protection 🌙
 
 You tired of opening every status one by one?
 
@@ -879,12 +852,12 @@ Simple bro. Less work. That's the Ninja way. 🥷
 
 ⚙️ BOT MODE CONTROL
 
-Hey Boss! 👑
+Hey Boss 👑 — Bot Mode Control
 
-You decide who can use your bot bro. It's your bot, your rules.
+Mode controls who is allowed to use your bot. It protects your bot from abuse and saves your resources.
 
 🔓 PUBLIC MODE
-Everyone can use your bot. Good if you want to help people.
+PUBLIC: Everyone can use your bot. Best when you want to help many people and grow your bot.
 
 🔒 PRIVATE MODE
 Only YOU can use it. Good if you want it just for yourself.
@@ -909,7 +882,7 @@ One assistant. Your rules. Your control. ⚜️
 
 🤖 AI CONVERSATION SYSTEM
 
-Hey Ninja! ⚡
+Hey Boss 👑 — Anti-Call Protection ⚡
 
 This one makes your bot talk like a real person.
 
@@ -937,7 +910,7 @@ Your conversations, powered by intelligence bro. 🧠
 
 🚫 WHO DO I BLOCK?
 
-Hey Boss! 👑
+Hey Boss 👑 — Bot Mode Control
 
 Tell me who is disturbing you bro, I will block them for you.
 
@@ -962,7 +935,7 @@ const BATCH1 = {
 
 ➕ ADD MEMBER ➕
 
-Hey Ninja! 🌙
+Hey Boss 👑 — Anti-Call Protection 🌙
 
 Add a number to this group easily. No need to save the contact first. Stay in control bro. 🥷
 
@@ -983,7 +956,7 @@ Add a number to this group easily. No need to save the contact first. Stay in co
 
 🦶 KICK MEMBER 🦶
 
-Hey Ninja! 🌙
+Hey Boss 👑 — Anti-Call Protection 🌙
 
 Remove a member who is breaking the rules. One kick and they are out. Nothing happens without you knowing. 🥷
 
@@ -1004,7 +977,7 @@ Remove a member who is breaking the rules. One kick and they are out. Nothing ha
 
 ⚠️ KICK ALL ⚠️
 
-Hey Ninja! 🌙
+Hey Boss 👑 — Anti-Call Protection 🌙
 
 Remove everyone from the group. Owner only. Careful bro, this is powerful. 🥷
 
@@ -1025,7 +998,7 @@ Remove everyone from the group. Owner only. Careful bro, this is powerful. 🥷
 
 👑 PROMOTE 👑
 
-Hey Ninja! 🌙
+Hey Boss 👑 — Anti-Call Protection 🌙
 
 Make a member an admin. They can now manage the group with you. 🥷
 
@@ -1046,7 +1019,7 @@ Make a member an admin. They can now manage the group with you. 🥷
 
 ⬇️ DEMOTE ⬇️
 
-Hey Ninja! 🌙
+Hey Boss 👑 — Anti-Call Protection 🌙
 
 Remove admin power from a member. They stay in the group, but no more control. 🥷
 
@@ -1067,7 +1040,7 @@ Remove admin power from a member. They stay in the group, but no more control. �
 
 🔒 MUTE GROUP 🔒
 
-Hey Ninja! 🌙
+Hey Boss 👑 — Anti-Call Protection 🌙
 
 Mute the group. Only admins can send messages. Perfect for night time or announcements. 🌙
 
@@ -1088,7 +1061,7 @@ Mute the group. Only admins can send messages. Perfect for night time or announc
 
 🔓 UNMUTE GROUP 🔓
 
-Hey Ninja! 🌙
+Hey Boss 👑 — Anti-Call Protection 🌙
 
 Unmute the group. Everyone can send again. Back to normal bro. 🥷
 
@@ -1122,7 +1095,7 @@ const GROUPCARDS = {
   setdesc: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .setdesc\\n║\\n║ Usage:\\n║ .setdesc New desc\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
   setgcpp: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .setgcpp\\n║\\n║ Usage:\\n║ .setgcpp (reply to image)\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
   gcstatus: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .gcstatus\\n║\\n║ Usage:\\n║ .gcstatus\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  newgroup: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .newgroup\\n║\\n║ Usage:\\n║ .newgroup Name | 2547...\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  newgroup: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .newgroup\\n║\\n║ Usage:\\n║ .newgroup Name || 2547...\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
   leavegc: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .leavegc\\n║\\n║ Usage:\\n║ .leavegc\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
   groupinfo: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .groupinfo\\n║\\n║ Usage:\\n║ .groupinfo\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
   staff: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .staff\\n║\\n║ Usage:\\n║ .staff\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
@@ -1137,7 +1110,7 @@ const GROUPCARDS = {
   welcome: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .welcome\\n║\\n║ Usage:\\n║ .welcome on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
   goodbye: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .goodbye\\n║\\n║ Usage:\\n║ .goodbye on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
   rules: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .rules\\n║\\n║ Usage:\\n║ .rules\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
-  poll: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .poll\\n║\\n║ Usage:\\n║ .poll Question | Opt1 | Opt2\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
+  poll: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .poll\\n║\\n║ Usage:\\n║ .poll Question || Opt1 || Opt2\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
   afk: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .afk\\n║\\n║ Usage:\\n║ .afk reason\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
   antilink: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .antilink\\n║\\n║ Usage:\\n║ .antilink on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
   antitag: '╔═══════════════╗\\n  🤖 GOLDEN NINJA ☆\\n╠───────────────╣\\n║ ◆ .antitag\\n║\\n║ Usage:\\n║ .antitag on/off\\n║\\n║ Status: __STATUS__\\n║ Group: __GROUP__\\n╚═══════════════╝',
@@ -1218,8 +1191,8 @@ function empireCard(title, lines){
     let body = arr.map(l=>{
       let x = String(l||'').replace(/^\s*║\s*/,'').replace(/\s*║\s*$/,'').trim();
       x = x.replace(/\s*★\s*$/,'').replace(/\s*☆\s*$/,'');
-      if(!x) return '║ ☆';
-      return '║ '+x+' ☆';
+      if(!x) return '';
+        return '║ '+x+' ☆';
     }).join('\n');
     return {text: '╔═══════════════☆\n☆  🤖 '+t+' ☆\n╠═══════════════☆\n'+body+'\n╚═══════════════☆'};
   }catch(e){ return {text: String(title)+'\n'+String(lines)}; }
@@ -1256,14 +1229,14 @@ if(cmd==='kick' && target) await sock.groupParticipantsUpdate(from,[target],'rem
 if(cmd==='chatbot'){
   if(args[0]==='setbiz'){
     let raw = args.slice(1).join(' ').trim();
-    if(!raw) return reply('❌ *SETBIZ FAILED*\n\nUse:\n.chatbot setbiz NAME | WHAT YOU SELL | LOCATION | PHONE\n\nExample:\n.chatbot setbiz SPENIX GOLD TECHNOLOGIES | We sell bots, websites, designs & tech | Nairobi, Kenya | 254769506586');
-    let parts = raw.split('|').map(s=>s.trim());
+    if(!raw) return reply('❌ *SETBIZ FAILED*\n\nUse:\n.chatbot setbiz NAME || WHAT YOU SELL || LOCATION || PHONE\n\nExample:\n.chatbot setbiz SPENIX GOLD TECHNOLOGIES || We sell bots, websites, designs & tech || Nairobi, Kenya || 254769506586');
+    let parts = raw.split('||').map(s=>s.trim());
     settings.biz = { name: parts[0]||'', desc: parts[1]||'', location: parts[2]||'', phone: parts[3]||'', raw: raw };
     try{saveSet();}catch(e){}
     return reply('✅ *BUSINESS SAVED* 💼\n\n🏢 Name: '+settings.biz.name+'\n📝 What: '+settings.biz.desc+'\n📍 Where: '+settings.biz.location+'\n📞 Phone: '+settings.biz.phone+'\n\nNow do: .chatbot business');
   }
   if(args[0]==='mybiz'){
-    if(!settings.biz || !settings.biz.name) return reply('❌ No business saved yet.\nDo: .chatbot setbiz NAME | WHAT | LOCATION | PHONE');
+    if(!settings.biz || !settings.biz.name) return reply('❌ No business saved yet.\nDo: .chatbot setbiz NAME || WHAT || LOCATION || PHONE');
     return reply('💼 *MY BUSINESS*\n\n🏢 '+settings.biz.name+'\n📝 '+settings.biz.desc+'\n📍 '+settings.biz.location+'\n📞 '+settings.biz.phone);
   }
   if(args[0]==='delbiz'){ settings.biz=null; try{saveSet();}catch(e){} return reply('🗑️ Business deleted.'); }
@@ -1279,7 +1252,7 @@ if(cmd==='chatbot'){
 
 🤖 AI CONVERSATION SYSTEM
 
-Hey Ninja! ⚡
+Hey Boss 👑 — Anti-Call Protection ⚡
 
 This one makes your bot talk like a real person OR like a business assistant.
 
@@ -1365,7 +1338,7 @@ if(cmd==='clearshop'){
 if(!owner) return reply('❌ Owner only');
 SHOP.products = [];
 
-return reply(`✅ Menu cleared!\nYour shop is empty now.\nAdd with: *.addproduct Hoodie | 1500*`);
+return reply(`✅ Menu cleared!\nYour shop is empty now.\nAdd with: *.addproduct Hoodie || 1500*`);
 }
 if(cmd==='delproduct'){
 if(!owner) return reply('❌ Owner only');
@@ -1385,24 +1358,24 @@ SHOP.products.push({name:'Trading Lessons', price:0});
 settings.SHOP=SHOP; try{saveSet();}catch(e){} try{saveSet()}catch(e){}
 return reply(`✅ POSTED ONCE ✅\n\n💙 Business Shop Bot - Ksh 1499\n💛 GOLD Chatbot for Business - Ksh 2499\n👑 Custom AI Bot - Ksh 3999\n📈 Trading Lessons - Ksh 0\n\nType .shop to see them`);
 }
-if(cmd==='addproduct'){if(!args.length) return reply(`🛒 *HOW TO ADD PRODUCT*\n\nType:\n.addproduct WhatsApp Bot | 5000\n\nFormat:\n.addproduct *Name* | *Price*\n\nExample:\n.addproduct Hoodie | 1500`);
+if(cmd==='addproduct'){if(!args.length) return reply(`🛒 *HOW TO ADD PRODUCT*\n\nType:\n.addproduct WhatsApp Bot || 5000\n\nFormat:\n.addproduct *Name* || *Price*\n\nExample:\n.addproduct Hoodie || 1500`);
 if(!owner) return reply('❌ Owner only');
 let full = args.join(' ');
-if(!full.includes('|')) return reply('❌ WRONG FORMAT!\nUse: *.addproduct Hoodie | 1500*\nPrice MUST be a number!');
-let parts = full.split('|');
+if(!full.includes('||')) return reply('❌ WRONG FORMAT!\nUse: *.addproduct Hoodie || 1500*\nPrice MUST be a number!');
+let parts = full.split('||');
 let nm = parts[0].trim();
 let prText = parts[1].trim().replace(/[^0-9]/g,'');
 let pr = Number(prText);
-if(!nm || !pr || isNaN(pr)) return reply('❌ Price must be a NUMBER!\nExample: *.addproduct WhatsApp Bot | 5000*');
+if(!nm || !pr || isNaN(pr)) return reply('❌ Price must be a NUMBER!\nExample: *.addproduct WhatsApp Bot || 5000*');
 SHOP.products.push({ name: nm, price: pr });
 settings.SHOP=SHOP; try{saveSet();}catch(e){} try{saveSet()}catch(e){}
 return reply(`✅ Added:\n${nm} - Ksh ${pr}`);}
 if(cmd==='setup'){
 if(!owner) return reply('❌ Owner only');
-if(!args.length) return reply(`⚡ *ONE-SHOT SETUP*\n\nSend all at once like this:\n\n.setup SPENIX GOLD TECHNOLOGIES KENYA | Nakuru MASTERS PLAZA 2ND FLOOR | 123456 | WhatsApp Bot-5000, Hoodie-1500, Cap-800, Logo Design-1000\n\nFormat:\n.setup *Shop* | *Location* | *Till* | *Product-Price, Product-Price*`);
+if(!args.length) return reply(`⚡ *ONE-SHOT SETUP*\n\nSend all at once like this:\n\n.setup SPENIX GOLD TECHNOLOGIES KENYA || Nakuru MASTERS PLAZA 2ND FLOOR || 123456 || WhatsApp Bot-5000, Hoodie-1500, Cap-800, Logo Design-1000\n\nFormat:\n.setup *Shop* || *Location* || *Till* || *Product-Price, Product-Price*`);
 let full = args.join(' ');
-let p = full.split('|').map(x=>x.trim());
-if(p.length < 4) return reply('❌ Use: .setup Shop | Location | Till | Product-Price, Product-Price');
+let p = full.split('||').map(x=>x.trim());
+if(p.length < 4) return reply('❌ Use: .setup Shop || Location || Till || Product-Price, Product-Price');
 SHOP.name = p[0];
 SHOP.location = p[1];
 SHOP.till = p[2];
@@ -1417,7 +1390,7 @@ if(nm && pr) SHOP.products.push({name:nm, price:pr});
 }
 return reply(`✅ *SETUP DONE - ALL AT ONCE* 👑\n\n🏪 ${SHOP.name}\n📍 ${SHOP.location}\n💳 Till: ${SHOP.till}\n\n🛒 Products Added: ${SHOP.products.length}\n\nType .shop to see your menu`);
 }
-if(cmd==='__disabled_short_menu'){ return reply('🌪️🔥 *SPENIX GOLD* 🔥🌪️\n━━━━━━━━━━━━━━\n👑 *Owner:* SPENIX GOLD\n⚡ *Uptime:* '+runtime()+'\n🌪️ *Mode:* GOLD STORM\n🔥 *Prefix:* '+settings.prefix+'\n\n━━━━━━━━━━━━━━\n👑 *OWNER*\n> .mode | .settings | .setprefix\n> .autobio | .autostatus | .autotyping\n> .autorecording | .autoreact | .anticall\n> .antidelete | .chatbot | .antiviewonce\n\n🛡️ *SUDO / BAN*\n> .addsudo | .delsudo | .listsudo\n> .ban | .unban | .block | .unblock\n\n👥 *GROUP*\n> .tagall | .kick | .promote | .demote\n> .mute | .unmute | .grouplink | .revoke\n\n⚡ *INFO*\n> .ping | .runtime | .alive | .owner\n> .repo | .support | .developer\n\n━━━━━━━━━━━━━━\n🌪️ *Fire + Wind = GOLD STORM*\n👑 *POWERED BY SPENIX GOLD*'); }
+if(cmd==='__disabled_short_menu'){ return reply('🌪️🔥 *SPENIX GOLD* 🔥🌪️\n━━━━━━━━━━━━━━\n👑 *Owner:* SPENIX GOLD\n⚡ *Uptime:* '+runtime()+'\n🌪️ *Mode:* GOLD STORM\n🔥 *Prefix:* '+settings.prefix+'\n\n━━━━━━━━━━━━━━\n👑 *OWNER*\n> .mode || .settings || .setprefix\n> .autobio || .autostatus || .autotyping\n> .autorecording || .autoreact || .anticall\n> .antidelete || .chatbot || .antiviewonce\n\n🛡️ *SUDO / BAN*\n> .addsudo || .delsudo || .listsudo\n> .ban || .unban || .block || .unblock\n\n👥 *GROUP*\n> .tagall || .kick || .promote || .demote\n> .mute || .unmute || .grouplink || .revoke\n\n⚡ *INFO*\n> .ping || .runtime || .alive || .owner\n> .repo || .support || .developer\n\n━━━━━━━━━━━━━━\n🌪️ *Fire + Wind = GOLD STORM*\n👑 *POWERED BY SPENIX GOLD*'); }
 if(cmd==='settings'){ return reply('🌪️🔥 *SPENIX GOLD SETTINGS* 🔥🌪️\n━━━━━━━━━━━━━━\n👑 *Bot:* SPENIX GOLD\n⚡ *Prefix:* '+settings.prefix+'\n🌪️ *Mode:* '+settings.mode+'\n\n━━━━━━━━━━━━━━\n⚡ *FEATURES*\n'+(settings.autobio==='ON'?'🟢':'🔴')+' Autobio: '+settings.autobio+' - auto change bio\n'+(settings.autostatus==='ON'?'🟢':'🔴')+' Autostatus: '+settings.autostatus+' - view statuses\n'+(settings.autotyping==='ON'?'🟢':'🔴')+' Autotyping: '+settings.autotyping+' - shows typing...\n'+(settings.autorecording==='ON'?'🟢':'🔴')+' Autorecording: '+settings.autorecording+' - shows recording...\n'+(settings.autoreact==='ON'?'🟢':'🔴')+' Autoreact: '+settings.autoreact+' - auto react ❤️\n'+(settings.anticall==='ON'?'🟢':'🔴')+' Anticall: '+settings.anticall+' - reject calls\n'+(settings.antidelete==='ON'?'🟢':'🔴')+' Antidelete: '+settings.antidelete+' - catch deleted msgs\n'+(settings.chatbot==='ON'?'🟢':'🔴')+' Chatbot: '+settings.chatbot+' - AI talks\n\n━━━━━━━━━━━━━━\n💡 *To change:* .autobio on / off\n👑 *POWERED BY SPENIX GOLD*'); }
     if(cmd==='ping'){ let _t=Date.now(); try{ return reply(empireCard('PING',['║ 🏓 Pong! '+(Date.now()-_t)+'ms','║ ⚡ GOLDEN NINJA V2 ONLINE','║ 👑 By: SPENIX GOLD']).text); }catch(e){ return reply('🏓 Pong! '+(Date.now()-_t)+'ms'); } }
 if(cmd==='alive'){ return reply('🌪️🔥 *SPENIX GOLD IS ALIVE* 🔥🌪️\n━━━━━━━━━━━━━━\n👑 *I am awake, boss.*\n🌪️ *Wind is blowing*\n🔥 *Fire is burning*\n⚡ *Storm is ready*\n⏱️ *Uptime:* '+runtime()+'\n\n*Try:* .menu to see my powers\n👑 *POWERED BY SPENIX GOLD*'); }if(cmd==='contact'){ const realNum = await resolvePN(sock,m);
@@ -1425,21 +1398,21 @@ if(cmd==='alive'){ return reply('🌪️🔥 *SPENIX GOLD IS ALIVE* 🔥🌪️\
       if(owner){ return reply(`✅ *OWNER TEST* 👑\n\nYour .contact works!\n\nIf a CUSTOMER sends .contact, YOU will get it in your DM.`); }
       let raw = args.join(' ').trim();
       if(!raw){
-        return reply(`📩 *CONTACT OWNER*\n\nType:\n.contact SpenixGold | +254... | Your Message\n\nExample:\n.contact SpenixGold | I want BUSINESS PREMIUM`);
+        return reply(`📩 *CONTACT OWNER*\n\nType:\n.contact SpenixGold || +254... || Your Message\n\nExample:\n.contact SpenixGold || I want BUSINESS PREMIUM`);
       }
       let msgText = raw;
-      if(raw.includes('|')){
-        let parts = raw.split('|');
-        msgText = parts.slice(1).join('|').trim() || parts[0].trim();
+      if(raw.includes('||')){
+        let parts = raw.split('||');
+        msgText = parts.slice(1).join('||').trim() || parts[0].trim();
       }
       if(msgText.trim().toLowerCase() === 'spenixgold' || msgText.trim().toLowerCase() === 'spenigold'){
         msgText = 'HI SPENIX GOLD 👑';
       }
       // Forward ONCE to BOSS - using msgText ONLY, no LID/Chat
       let sent = false;
-      try{ await sock.sendMessage(OWNER_LID + '@lid', { text: `📩 *NEW CONTACT - SPENIX GOLD 👑*\n\nFrom: ${m.pushName||'Customer'} | LID: ${realNum} | Chat: ${realNum}@lid\n\nMessage: ${msgText}\n\n📞 Number: HIDDEN BY WHATSAPP (LID privacy ON)\n⚠️ Ask customer to send their number\n🔗 To reply use: .replylid ${realNum} <message>` }); sent = true; }catch(e){ console.log('FAIL CONTACT LID', e.message); }
+      try{ await sock.sendMessage(OWNER_LID + '@lid', { text: `📩 *NEW CONTACT - SPENIX GOLD 👑*\n\nFrom: ${m.pushName||'Customer'} || LID: ${realNum} || Chat: ${realNum}@lid\n\nMessage: ${msgText}\n\n📞 Number: HIDDEN BY WHATSAPP (LID privacy ON)\n⚠️ Ask customer to send their number\n🔗 To reply use: .replylid ${realNum} <message>` }); sent = true; }catch(e){ console.log('FAIL CONTACT LID', e.message); }
       if(!sent){
-        try{ await sock.sendMessage(OWNER_NUMBER + '@s.whatsapp.net', { text: `📩 *NEW CONTACT - SPENIX GOLD 👑*\n\nFrom: ${m.pushName||'Customer'} | LID: ${realNum} | Chat: ${realNum}@lid\n\nMessage: ${msgText}\n\n📞 Number: HIDDEN BY WHATSAPP (LID privacy ON)\n⚠️ Ask customer to send their number\n🔗 To reply use: .replylid ${realNum} <message>` }); sent = true; }catch(e2){ console.log('FAIL CONTACT PN', e2.message); }
+        try{ await sock.sendMessage(OWNER_NUMBER + '@s.whatsapp.net', { text: `📩 *NEW CONTACT - SPENIX GOLD 👑*\n\nFrom: ${m.pushName||'Customer'} || LID: ${realNum} || Chat: ${realNum}@lid\n\nMessage: ${msgText}\n\n📞 Number: HIDDEN BY WHATSAPP (LID privacy ON)\n⚠️ Ask customer to send their number\n🔗 To reply use: .replylid ${realNum} <message>` }); sent = true; }catch(e2){ console.log('FAIL CONTACT PN', e2.message); }
       }
       // Italic BOSS reply to customer - NO BOSS number shown
       return reply(`_✅★ Message Received, Boss! 👑💛_\n\n_Your message has reached the Owner — BOSS Spenix Gold 👑🔥_\n\n_🙏 Thank you for contacting Spenix Gold 💛★_\n\n_⏳ Please wait a little, BOSS will reply to you soon 💬_\n_👑_\n\n_💛 Spenix Gold — We Got You! 🥺★_`); }
@@ -1452,7 +1425,7 @@ if(cmd==='replylid'){ if(!owner) return reply('Owner only'); const lid=args[0]?.
 
 ⏱️ BOT UPTIME
 
-Hey Ninja! 👋
+Hey Boss 👑 — Anti-Call Protection
 
 Your bot is still awake and running bro, no sleep. 🥷
 
@@ -1472,7 +1445,7 @@ Your JID: ${sender}
 Clean: ${clean}
 IsOwner: ${isOwn}
 Bot: GOLDEN NINJA 🥷`); }
-    if(cmd==='owner'){ try{ return reply(empireCard('OWNER',['║ ★ 👑 SPENIX GOLD 👑 ★','║','║ ★ The Boss Behind GOLDEN NINJA ★','║','║ 💬 Message the Boss:','║ Type .contact SpenixGold | +254... | Your Message','║','║ ⚡ GOLDEN NINJA V2']).text); }catch(e){ return reply('👑 SPENIX GOLD - The Boss Behind GOLDEN NINJA'); } }
+    if(cmd==='owner'){ try{ return reply(empireCard('OWNER',['║ ★ 👑 SPENIX GOLD 👑 ★','║','║ ★ The Boss Behind GOLDEN NINJA ★','║','║ 💬 Message the Boss:','║ Type .contact SpenixGold || +254... || Your Message','║','║ ⚡ GOLDEN NINJA V2']).text); }catch(e){ return reply('👑 SPENIX GOLD - The Boss Behind GOLDEN NINJA'); } }
 if(cmd==='self'){ if(!owner) return reply('❌ Owner only'); settings.mode='self'; saveSet(); return reply('✅ Bot is now SELF - only owner can use'); }
 
     if(cmd==='setbotbio'){ if(!query) return reply(empireCard('SET BOT BIO',['║ ❌ Give bio','║ .setbotbio I am Golden Ninja']).text); try{ await sock.updateProfileStatus(query); return reply(empireCard('SET BOT BIO',['║ ✅ Bio updated','║ '+query]).text); }catch(e){ return reply('❌ '+e.message); } }
@@ -1508,42 +1481,33 @@ if(cmd==='setpp'){ if(!owner) return reply('❌ Owner only'); return reply('Use 
 if(cmd==='tagreply'){ if((args[0]||'').toLowerCase()==='off'){ settings.tagreply='OFF'; saveSet(); return reply('❌ *TAG REPLY OFF* 👑\nNo more SPENIX BUSY when someone tags you.'); } if((args[0]||'').toLowerCase()==='on'){ settings.tagreply='ON'; saveSet(); return reply('✅ *TAG REPLY ON* 👑\nSPENIX BUSY will show when someone tags you.'); } return reply('✅ *TAG REPLY MENU* 👑\n\nStatus: '+(settings.tagreply||'ON')+'\n\n.tagreply on - turn ON\n.tagreply off - turn OFF'); }
 if(cmd==='autobio'){ if((args[0]||'').toLowerCase()==='on'){ settings.autobio='ON'; saveSet(); return reply('✅ *AUTOBIO ON* 👑'); } if((args[0]||'').toLowerCase()==='off'){ settings.autobio='OFF'; saveSet(); return reply('❌ *AUTOBIO OFF*'); } if(!(args[0]||'')){ return reply('✅ *AUTOBIO MENU* 👑\n\nStatus: '+settings.autobio+'\n\n.autobio on - turn ON\n.autobio off - turn OFF\n.autobio set YOUR BIO - set custom bio'); }
   if(args[0]==='set'){ /* autobio set alias */ let b=args.slice(1).join(' '); if(!b) return reply('Use: .setbio YOUR BIO'); settings.customBio=b; settings.autobio='ON'; saveSet(); return reply('✅ *YOUR BIO SAVED* 👑\n\n'+b+'\n\nNow use .setbio next time bro'); } // autobio set alias
-  if(args[0]==='set'){ let b=args.slice(1).join(' '); if(!b) return reply('Usage: .autobio set YOUR BIO\nExample: .autobio set 👑 SPENIX GOLD | ⏰ {time} | 📅 {date}'); settings.customBio=b; settings.autobio='ON'; saveSet(); return reply('✅ *YOUR CUSTOM BIO SAVED* ✅\n\n'+b+'\n\nIt will update with time/date automatically.\nType .autobio to see menu'); }
-  } if(cmd==='anticall'){ if(!owner) return reply('❌ Owner only');
-  let arg=(args[0]||'').toLowerCase();
-  if(arg==='on'){ settings.anticall='ON'; saveSet(); return reply(`🛡️ *ANTICALL: ON ✅*
-
-Bot will REJECT all calls + send SHADOW SHIELD msg.
-
-To turn OFF: .anticall off`); }
-    if(arg==='off'){ settings.anticall='OFF'; saveSet(); return reply(`🛡️ *ANTICALL: OFF ❌*
-
-Calls will ring normally.
-
-To turn ON: .anticall on`); }
-    if(arg==='set'){ let msg=args.slice(1).join(' ').trim(); if(!msg) return reply('Use: .anticall set I am busy bro'); settings.anticallMsg=msg; saveSet(); return reply('✅ Custom anticall message set:\n'+msg); }
-  if(arg==='reset'){ settings.anticallMsg=''; saveSet(); return reply('✅ Anticall message reset to normal'); }
-  return reply(`亗👑 GOLDEN NINJA 🥷亗\n\n🛡️ *ANTICALL: ` + (settings.anticall==='ON'?'ON ✅':'OFF ❌') + `*
-⚜️ SPENIX GOLD TECHNOLOGIES ⚜️
-━━━━━━━━━━━━━━━━━━━
-
-⏱️ BOT UPTIME
-
-Hey Ninja! 👋
-
-Your bot is still awake and running bro, no sleep. 🥷
-
-⚙️ YOUR SETTINGS RIGHT NOW
-◈ Uptime: ${runtime()}
-◈ Status: ONLINE ✅
-
-Stay cool bro, Ninja is on duty. ⚡
-
-━━━━━━━━━━━━━━━━━━━
-🌙💙 GOLDEN NINJA V2 // ASI
-👑 SPENIX GOLD`);
-}
-if(cmd==='antidelete'){
+  if(args[0]==='set'){ let b=args.slice(1).join(' '); if(!b) return reply('Usage: .autobio set YOUR BIO\nExample: .autobio set 👑 SPENIX GOLD || ⏰ {time} || 📅 {date}'); settings.customBio=b; settings.autobio='ON'; saveSet(); return reply('✅ *YOUR CUSTOM BIO SAVED* ✅\n\n'+b+'\n\nIt will update with time/date automatically.\nType .autobio to see menu'); }
+  } if(cmd==='anticall'){
+  try{ if(!globalThis.ANTICALL_GROUPS) globalThis.ANTICALL_GROUPS = new Set(); }catch(e){}
+  let _q = (typeof query!=='undefined'?query:'').trim().toLowerCase();
+  if(_q==='on') globalThis.ANTICALL_GROUPS.add(from);
+  else if(_q==='off') globalThis.ANTICALL_GROUPS.delete(from);
+  try{ if(typeof saveSet==='function') saveSet(); }catch(e){}
+  let _on = globalThis.ANTICALL_GROUPS.has(from);
+  let _st = _on ? 'ON ✅' : 'OFF ❌';
+  let _txt = `╔══════════════════════════════☆
+║ ☆ 🤖 GOLDEN NINJA ☆
+╔══════════════════════════════☆
+║ ⚜️ SPENIX GOLD TECHNOLOGIES ⚜️ ☆
+║═══════════════════════════════☆
+║ ☆
+║ 🥷 SHADOW SHIELD ☆
+║ ☆
+║ ☆
+║ Blocks unwanted calls. ☆
+║ ☆
+║ When ON, calls rejected. ☆
+║ To turn ON: .anticall on ☆
+║ To turn OFF: .anticall off ☆
+║ 📊 Current: ${_st} ☆
+╚══════════════════════════════☆`;
+  return reply(_txt);
+}if(cmd==='antidelete'){
   if(!owner) return reply('❌ Owner only');
   let arg=(args[0]||'').toLowerCase();
   if(arg==='on'){ settings.antidelete='ON'; saveSet(); return reply(empireCard('ANTIDELETE',['║ ✅ ANTIDELETE: ON','║ 🛡️ Deleted messages will be caught','║ 👑 SPENIX GOLD']).text); }
@@ -1554,7 +1518,7 @@ if(cmd==='antidelete'){
 
 ⏱️ BOT UPTIME
 
-Hey Ninja! 👋
+Hey Boss 👑 — Anti-Call Protection
 
 Your bot is still awake and running bro, no sleep. 🥷
 
@@ -1576,7 +1540,7 @@ if(cmd==='block'){ if(!owner) return reply('❌ Owner only'); let target=m.key.p
 if(cmd==='unblock'){ if(!owner) return reply('❌ Owner only'); let target=m.key.participant||m.key.remoteJid; if(((typeof body!=='undefined'?body:'')+' '+(query||''))) target=cleanNum(query)+'@s.whatsapp.net'; try{await sock.updateBlockStatus(target,'unblock'); return reply('Unblocked');}catch{return reply('Unblock failed');} }
 if(cmd==='ban'){ if(!owner) return reply('❌ Owner only'); if(!query) return reply('Usage: .ban 2547...'); if(!settings.banned) settings.banned=[]; let n=cleanNum(query); if(!settings.banned.includes(n)) settings.banned.push(n); saveSet(); return reply('Banned: '+n); }
 if(cmd==='unban'){ if(!owner) return reply('❌ Owner only'); if(!query) return reply('Usage: .unban 2547...'); if(!settings.banned) settings.banned=[]; let n=cleanNum(query); settings.banned=settings.banned.filter(x=>x!==n); saveSet(); return reply('Unbanned: '+n); }
-if(cmd==='save'){ if(!owner) return reply('❌ Owner only'); saveSet(); let sz=0; try{ sz=require('fs').statSync('settings.json').size; }catch(e){} return reply('SAVED FOR REAL | File: settings.json | Size: '+sz+' bytes | Chatbot: '+(settings.chatbotOn||settings.chatbot||'OFF')+' | Time: '+new Date().toISOString()); }
+if(cmd==='save'){ if(!owner) return reply('❌ Owner only'); saveSet(); let sz=0; try{ sz=require('fs').statSync('settings.json').size; }catch(e){} return reply('SAVED FOR REAL || File: settings.json || Size: '+sz+' bytes || Chatbot: '+(settings.chatbotOn||settings.chatbot||'OFF')+' || Time: '+new Date().toISOString()); }
 if(cmd==='tagall'){ if(!isGroup) return reply('Group only'); let md=await sock.groupMetadata(m.key.remoteJid); let txt='TAG ALL\n'+md.participants.map(p=>'@'+p.id.split('@')[0]).join(' '); return sock.sendMessage(m.key.remoteJid,{text:txt,mentions:md.participants.map(p=>p.id)},{quoted:undefined}); }
 if(cmd==='kick'){ if(!isGroup) return reply('Group only'); if(!query && !m.message?.extendedTextMessage?.contextInfo?.participant) return reply('Reply or give number'); let t=m.message?.extendedTextMessage?.contextInfo?.participant||cleanNum(query)+'@s.whatsapp.net'; await sock.groupParticipantsUpdate(m.key.remoteJid,[t],'remove'); return reply('Kicked'); }
 if(cmd==='promote'){ if(!isGroup) return reply('Group only'); let t=m.message?.extendedTextMessage?.contextInfo?.participant||cleanNum(query)+'@s.whatsapp.net'; await sock.groupParticipantsUpdate(m.key.remoteJid,[t],'promote'); return reply('Promoted'); }
@@ -1591,7 +1555,7 @@ if(cmd==='runtime'){ return reply(`亗👑 GOLDEN NINJA 🥷亗
 
 ⏱️ BOT UPTIME
 
-Hey Ninja! 👋
+Hey Boss 👑 — Anti-Call Protection
 
 Your bot is still awake and running bro, no sleep. 🥷
 
@@ -1610,7 +1574,7 @@ if(cmd==='uptime'){ return reply(`亗👑 GOLDEN NINJA 🥷亗
 
 ⏱️ BOT UPTIME
 
-Hey Ninja! 👋
+Hey Boss 👑 — Anti-Call Protection
 
 Your bot is still awake and running bro, no sleep. 🥷
 
@@ -1677,7 +1641,7 @@ if(cmd==='pair' && args[0] && args[0].toLowerCase()!=='help'){
   return startPair(sock, m.key.remoteJid, m, num);
 }
 if(cmd==='pair' && (!args[0] || args[0].toLowerCase()==='help')){ return reply(empireCard('PAIR BOT',['║ 🔗 HOW TO PAIR','║ ','║ 1. Type: .pair 2547XXXXXXXX','║ ','║ 2. Bot gives 8-digit code','║ ','║ 3. On that phone:','║    WhatsApp > Linked Devices','║    > Link a Device','║    > Link with phone number','║ ','║ 4. Type the code there','║ ','║ ⚠️ Code expires in 60 SECS - copy fast!']).text); }
-  if(cmd==='setbio'||cmd==='setbotbio'){ if(!owner) return reply('❌ Owner only'); if(!query) return reply('Usage: .setbio YOUR BIO\nExample: .setbio 👑 SPENIX GOLD | ⏰ {time} | 📅 {date}'); settings.customBio=query; settings.autobio='ON'; saveSet(); try{ let t=new Date(); let time=t.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'}); let date=t.toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'}); let finalBio=query.replaceAll('{time}',time).replaceAll('{date}',date); await sock.updateProfileStatus(finalBio); return reply('✅ *YOUR BIO SAVED & SET* 👑\n\n'+finalBio+'\n\nAutobio is now ON. It will keep updating with time/date.\nTo turn off: .autobio off'); }catch{ return reply('✅ Bio saved: '+query); } }
+  if(cmd==='setbio'||cmd==='setbotbio'){ if(!owner) return reply('❌ Owner only'); if(!query) return reply('Usage: .setbio YOUR BIO\nExample: .setbio 👑 SPENIX GOLD || ⏰ {time} || 📅 {date}'); settings.customBio=query; settings.autobio='ON'; saveSet(); try{ let t=new Date(); let time=t.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'}); let date=t.toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'}); let finalBio=query.replaceAll('{time}',time).replaceAll('{date}',date); await sock.updateProfileStatus(finalBio); return reply('✅ *YOUR BIO SAVED & SET* 👑\n\n'+finalBio+'\n\nAutobio is now ON. It will keep updating with time/date.\nTo turn off: .autobio off'); }catch{ return reply('✅ Bio saved: '+query); } }
   if(['golden','diamond','trophy','champion','legend','hero','ninja','warrior','boss','ceo'].includes(cmd)) return reply(`🏆 ${cmd.toUpperCase()} 👑\n🦁 SPENIX GOLD IS KING 👑\nYou are a ${cmd.toUpperCase()}! Keep grinding! 🔥`);
   if(cmd==='bible') return reply('📖 *BIBLE*\n"I can do all things through Christ who strengthens me." - Philippians 4:13 🙏');
   if(cmd==='quran') return reply('📖 *QURAN*\n"Indeed, with hardship comes ease." - Quran 94:6 🤲');
@@ -1790,7 +1754,7 @@ if(cmd==='freebusiness'){ return reply(`💼 *FREE BUSINESS*\n\n✅ Basic listin
   if(cmd==='catalog'){ return reply(`🛒 *CATALOG*\n1. PREMIUM 👑\n2. SPENYTH AI 🧠\n3. Website 🌐\n4. Bot 🤖\n5. Ads 📢\n6. FREE BUSINESS 💼\n\nType .price\nType .contact to order`); }
   if(cmd==='prices'){ cmd='price'; }
 if(cmd==='payment'){ return reply(`💳 *PAYMENT INFO* 💳\n\nType .contact and BOSS will send you payment details.\nDo NOT send money to anyone else.`); }
-if(cmd==='invoice'){ return reply(`🧾 *INVOICE* 🧾\n\nType: .contact SpenixGold | Your Number | I want invoice for PREMIUM\nBOSS will send your invoice.`); }
+if(cmd==='invoice'){ return reply(`🧾 *INVOICE* 🧾\n\nType: .contact SpenixGold || Your Number || I want invoice for PREMIUM\nBOSS will send your invoice.`); }
 if(cmd==='vip'){ return reply(`★ *VIP MENU* ★\n\n👑 Premium Commands: .catalog .price .buy .order .payment\n💬 Need help? .contact`); }
 if(cmd==='price'){
   return reply(`💰 *SPENIX GOLD - PRICES* 💰\n\n📅 DAILY: 30 KES\n👑💎 ROYAL PREMIUM: 300 KES / MONTHLY\n🥇 GOLD: 600 KES\n💼 GOLD BIZ PREMIUM: 1000 KES\n📆 ANNUALLY: 2100 KES\n\n🛒 To buy, type: .buy PREMIUM`);
@@ -1964,10 +1928,10 @@ if(cmd==='order'){
   return reply(`🛒 *REAL ORDER - CHOOSE* 🛒\n\n1️⃣ PREMIUM - 300 KES / MONTHLY\n2️⃣ GOLD - 600 KES\n3️⃣ BUSINESS PREMIUM - 1000 KES\n4️⃣ DAILY - 30 KES\n5️⃣ ANNUALLY - 2100 KES\n6️⃣ WEBSITE\n7️⃣ BOT\n8️⃣ ADS\n\nType: .order 1 for PREMIUM\nType: .order 6 for WEBSITE`);
 }
 
-if(cmd==='order'){ return reply(`🛒 *HOW TO ORDER*\n1. Type .catalog\n2. Choose\n3. Type .contact SpenixGold | YourNumber | YourEmail | What you want`); }
+if(cmd==='order'){ return reply(`🛒 *HOW TO ORDER*\n1. Type .catalog\n2. Choose\n3. Type .contact SpenixGold || YourNumber || YourEmail || What you want`); }
   if(cmd==='ads'){ return reply(`📢 *ADVERTISE WITH US*\n✅ WhatsApp Status\n✅ Groups\n✅ Coming: Telegram + Website\n\nType .contact to advertise`); }
   if(cmd==='premium'){ return reply(`👑 *SPENIX GOLD - PREMIUM COMMANDS* 👑\n\n✅ All Premium Commands:\n\n🛒 .catalog - See items\n💰 .price - See prices\n🛒 .buy - Buy Premium\n💼 .business - Business menu\n📞 .contact - Contact Spenix Gold\n📦 .order - Place order\n💳 .payment - Payment info\n🧾 .invoice - Get invoice\n📊 .stats - Your stats\n★ .vip - VIP menu\n\n🛒 To buy Premium, type: .buy PREMIUM`); }
-  if(cmd==='buy'){ return reply(`🛒 *BUY PREMIUM*\nChoose: FREE / PREMIUM / BUSINESS PREMIUM\nType .contact SpenixGold | YourNumber | YourEmail | I want PREMIUM`); }
+  if(cmd==='buy'){ return reply(`🛒 *BUY PREMIUM*\nChoose: FREE / PREMIUM / BUSINESS PREMIUM\nType .contact SpenixGold || YourNumber || YourEmail || I want PREMIUM`); }
   if(cmd==='businesspremium'){ return reply(`💼👑 *BUSINESS PREMIUM*\n✅ Catalog + Ads + Bot + Priority\nType .contact to join`); }
   if(cmd==='rank'||cmd==='leaderboard') return reply(`🏆 *LEADERBOARD*\n1. SPENIX GOLD - 999999 GOLD 👑\n2. You - ${(settings.coins[sender]||0)} GOLD 🪙`);
   if(cmd==='tagall'||cmd==='tag'){ if(!isGroup) return reply('❌ Group only'); const list=groupMeta.participants.map((p,i)=>`${i+1}. @${p.id.split('@')[0]}`).join('\n'); return sock.sendMessage(from,{text:`📢 *TAGALL - ${groupMeta.subject}*\n${list}`,mentions:groupMeta.participants.map(p=>p.id)},); }
@@ -3074,7 +3038,7 @@ if(cmd==='mode') return reply('MODE - '+settings.mode);
   if(cmd==='ppwa'){ cmd='getpp'; }
   if(cmd==='pin'){ cmd='pinterest'; }
   if(cmd==='igstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .igstalk <username>'},); await sock.sendMessage(from,{text:`📸 IG Stalk: @${args[0]}\nFetching profile...`},); return; }
-if(cmd==='gitstalk'){ if(!args.length) return reply('Use: .gitstalk <username>'); try{ const r=await fetch(`https://api.github.com/users/${args[0]}`,{headers:{'User-Agent':'SPENIX-GOLD-BOT','Accept':'application/vnd.github.v3+json'}}); const j=await r.json(); if(j.message==='Not Found') return reply('❌ GitHub user not found'); return reply(`🐙 GitHub: @${j.login}\nName: ${j.name||'-'}\nBio: ${j.bio||'-'}\nRepos: ${j.public_repos} | Followers: ${j.followers}\nLink: ${j.html_url}`); }catch(e){ return reply('❌ GitHub API failed'); } }
+if(cmd==='gitstalk'){ if(!args.length) return reply('Use: .gitstalk <username>'); try{ const r=await fetch(`https://api.github.com/users/${args[0]}`,{headers:{'User-Agent':'SPENIX-GOLD-BOT','Accept':'application/vnd.github.v3+json'}}); const j=await r.json(); if(j.message==='Not Found') return reply('❌ GitHub user not found'); return reply(`🐙 GitHub: @${j.login}\nName: ${j.name||'-'}\nBio: ${j.bio||'-'}\nRepos: ${j.public_repos} || Followers: ${j.followers}\nLink: ${j.html_url}`); }catch(e){ return reply('❌ GitHub API failed'); } }
 if(cmd==='npmstalk'){ if(!args.length) return sock.sendMessage(from,{text:'Use: .npmstalk <package>'});
 try{ const r=await fetch(`https://registry.npmjs.org/${args[0]}`,{headers:{'User-Agent':'SPENIX-GOLD-BOT'}}); const j=await r.json();
 if(j.error) return sock.sendMessage(from,{text:'❌ Package not found'});
@@ -3105,8 +3069,8 @@ return sock.sendMessage(from,{text:`🎵 TT Stalk: ${args[0]}\nLink: https://tik
   if(cmd==='trt'){ cmd='tr'; }
   if(cmd==='password'){ const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%'; let pw=''; for(let i=0;i<12;i++) pw+=chars[Math.floor(Math.random()*chars.length)]; await sock.sendMessage(from,{text:`*🔐 Generated Password*\n\n\`${pw}\``},); return; }
   if(cmd==='donate'){ await sock.sendMessage(from,{text:'*💙 DONATE TO SPENIX GOLD*\n\nSupport GOLDEN NINJA development 🥷\n\nM-Pesa: Ask Owner\n★ DM Owner: .owner\n\nThank you Boss! 🙏'},); return; }
-  if(cmd==='menu' || cmd==='help' || cmd==='list'){ try{ let menuText = fs.readFileSync('menu.txt','utf8').trim(); {let _up=((Date.now() - globalThis.BOT_START)/1000); let _h=Math.floor(_up/3600),_m=Math.floor((_up%3600)/60),_s=Math.floor(_up%60); menuText=menuText.replace(/Uptime:\s*[0-9hms ]+/i, 'Uptime: '+_h+'h '+_m+'m '+_s+'s');} if(fs.existsSync('./menu.jpg')){ try{ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }, {quoted: m}); }catch(_){ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }); } return; } return reply(menuText); }catch(e2){ return reply('🌪️🔥 SPENIX GOLD MENU 🔥🌪️\n.ping | .alive | .menu | .settings | .mode | .autobio | .anticall | .antidelete'); } }
-if(cmd==='bizhelp' || cmd==='businesshelp' || cmd==='biz'){ try{ let txt = fs.readFileSync('bizhelp.txt','utf8').trim(); if(txt) return reply(txt); }catch(e){} if(settings.biz && settings.biz.name) return reply('💼 *'+settings.biz.name+'*\n\n📝 '+settings.biz.desc+'\n📍 '+settings.biz.location+'\n📞 '+settings.biz.phone+'\n\nType .menu to see products | .contact to order'); return reply('❌ No business saved yet. Do: .chatbot setbiz NAME | WHAT | LOCATION | PHONE'); } if(cmd==='status' || cmd==='botstatus'){
+  if(cmd==='menu' || cmd==='help' || cmd==='list'){ try{ let menuText = fs.readFileSync('menu.txt','utf8').trim(); {let _up=((Date.now() - globalThis.BOT_START)/1000); let _h=Math.floor(_up/3600),_m=Math.floor((_up%3600)/60),_s=Math.floor(_up%60); menuText=menuText.replace(/Uptime:\s*[0-9hms ]+/i, 'Uptime: '+_h+'h '+_m+'m '+_s+'s');} if(fs.existsSync('./menu.jpg')){ try{ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }, {quoted: m}); }catch(_){ await sock.sendMessage(from, { image: fs.readFileSync('./menu.jpg'), caption: menuText }); } return; } return reply(menuText); }catch(e2){ return reply('🌪️🔥 SPENIX GOLD MENU 🔥🌪️\n.ping || .alive || .menu || .settings || .mode || .autobio || .anticall || .antidelete'); } }
+if(cmd==='bizhelp' || cmd==='businesshelp' || cmd==='biz'){ try{ let txt = fs.readFileSync('bizhelp.txt','utf8').trim(); if(txt) return reply(txt); }catch(e){} if(settings.biz && settings.biz.name) return reply('💼 *'+settings.biz.name+'*\n\n📝 '+settings.biz.desc+'\n📍 '+settings.biz.location+'\n📞 '+settings.biz.phone+'\n\nType .menu to see products || .contact to order'); return reply('❌ No business saved yet. Do: .chatbot setbiz NAME || WHAT || LOCATION || PHONE'); } if(cmd==='status' || cmd==='botstatus'){
   let start = Date.now();
   let speed = Date.now() - start;
   let up = ((Date.now() - globalThis.BOT_START)/1000);
@@ -3195,7 +3159,7 @@ start()
     }
 ;return reply(`🛡️ *ANTICALL: ` + (settings.anticall==='ON'?'ON ✅':'OFF ❌') + `*
 
-Not every call deserves your attention bro.
+Anti-Call protects your bot number from unwanted voice and video calls.
 Shadow Shield blocks calls automatically.
 
 To turn ON: .anticall on
