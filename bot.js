@@ -194,7 +194,7 @@ sock.ev.on('call', async (calls) => {
       let id = c.id;
       console.log('ANTICALL BLOCK', from);
       try{ await sock.rejectCall(id, from); }catch(e){ console.log('REJECT FAIL', e.message); }
-      let msg = settings.anticallMsg || '🥷 *SHADOW SHIELD* 🛡️\n\nHey bro, SPENIX GOLD is busy right now. Please send a message instead, dont call.\n\n👑 GOLDEN NINJA V2';
+      let msg = '🥷 *SHADOW SHIELD* 🛡️\n\nHey bro, SPENIX GOLD is busy right now. Please send a message instead, dont call.\n\n👑 GOLDEN NINJA V2';
       try{ await sock.sendMessage(from, {text: msg}); console.log('ANTICALL MSG SENT', from); }catch(e){ console.log('ANTICALL MSG FAIL', e.message); }
     }
   }catch(e){ console.log('ANTICALL ERR', e.message); }
