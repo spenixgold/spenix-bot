@@ -1596,6 +1596,39 @@ if(cmd==='script'){ return reply('SPENIX GOLD - Private Bot'); }
 if(cmd==='sc'){ return reply('SPENIX GOLD - Private Bot'); }
 if(cmd==='support'){ return reply('SPENIX GOLD Support'); }
 if(cmd==='developer'){ return reply('Developer: SPENIX GOLD'); }
+async function startQR(mainSock, chat, m, num) {
+  const say = txt => mainSock.sendMessage(chat, { text: txt }, { quoted: m }).catch(()=>{})
+  if (pairing.has(num)) return say('Pairing already running for that number.')
+  const dir = `./qr-${num}`
+  try { fs.rmSync(dir, { recursive: true, force: true }) } catch {}
+  const { state, saveCreds } = await useMultiFileAuthState(dir)
+  const { version } = await fetchLatestBaileysVersion()
+  const s = makeWASocket({ version, auth: state, logger: require('pino')({ level: 'silent' }), browser: Browsers.ubuntu('Chrome'), printQRInTerminal: false })
+  pairing.set(num, s)
+  s.ev.on('creds.update', saveCreds)
+  let sent = false, done = false
+  s.ev.on('connection.update', async ({ connection, qr, lastDisconnect }) => {
+    try {
+      if (qr && !sent) {
+        sent = true
+        const QRCode = require('qrcode')
+        const buf = await QRCode.toBuffer(qr, { width: 512, margin: 1 })
+        await mainSock.sendMessage(chat, { image: buf, caption: `╭───◆ SPENIX GOLD ◆───╮\n│  👑  N1NJ4KEY  👑  │\n╰───◆ GOLDEN NINJA ◆───╯\n\n📷 *Scan this QR:*\n> *+${num}*\n\n*How to link:*\n1️⃣ WhatsApp > Linked Devices\n2️⃣ Link a Device\n3️⃣ Scan QR Code\n\n⏳ *QR expires in 60s*\n*Or use code:* Type *.pair ${num}*\n\n*By GOLDEN NINJA V2* 👑🔥` }, { quoted: m }).catch(async()=>{ await say('Scan this QR for +'+num) })
+        setTimeout(()=>{ try{s.end()}catch{} pairing.delete(num) }, 60000)
+      }
+      if (connection === 'open') {
+        done = true
+        await say('✅ Paired with N1NJ4KEY via QR')
+        setTimeout(()=>{ s.end(); pairing.delete(num) }, 5000)
+      }
+      if (connection === 'close') {
+        const c = lastDisconnect?.error?.output?.statusCode
+        if (c === DisconnectReason.restartRequired) return
+        if (!done) { pairing.delete(num); if(!sent) await say(`Socket closed (${c}) before QR finished`) }
+      }
+    } catch(e) { pairing.delete(num); await say('QR error: '+e.message) }
+  })
+}
 async function startPair(mainSock, chat, m, num) {
   const say = txt => mainSock.sendMessage(chat, { text: txt }, { quoted: m }).catch(()=>{})
   if (pairing.has(num)) return say('Pairing already running for that number.')
@@ -1634,6 +1667,8 @@ async function startPair(mainSock, chat, m, num) {
   setTimeout(()=>{ if(!done){ try{ pairing.get(num)?.end() }catch{} pairing.delete(num) } }, 180000)
 }
 
+if(cmd==='qr' && args[0] && args[0].toLowerCase()!=='help'){ const num = args[0].replace(/\D/g,''); if(!num) return reply('Usage: .qr 2547XXXXXXXX'); await startQR(sock, from, m, num); return; }
+if(cmd==='qr' && (!args[0] || args[0].toLowerCase()==='help')){ return reply(empireCard('QR PAIR',['║ 🔗 HOW TO PAIR WITH QR','║ ','║ 1. Type: .qr 2547XXXXXXXX','║ ','║ 2. Bot sends QR image','║ ','║ 3. On that phone:','║    WhatsApp > Linked Devices','║    > Link a Device','║    > Scan QR Code','║ ','║ ⚠️ QR expires in 60 SECS - scan fast!']).text); }
 if(cmd==='pair' && args[0] && args[0].toLowerCase()!=='help'){
   const num = args[0].replace(/[^0-9]/g, '');
   if(num.length < 10) return reply('❌ Use: .pair 2547XXXXXXXX');
