@@ -1614,7 +1614,7 @@ async function startPair(mainSock, chat, m, num) {
       asked = true
       const code = await s.requestPairingCode(num, CODE)
       const formatted = code.slice(0,4) + '-' + code.slice(4)
-      await say(`👑 SPENIX GOLD 👑\n\n🔑 N1NJ4KEY\n\nWhatsApp Code: ${formatted}\nType it on +${num} now.\n\n1. WhatsApp > Linked Devices\n2. Link with phone number\n3. Type N1NJ4-KEY`)
+      await sock.sendMessage(from, {image: require('fs').readFileSync('./pair.jpg'), caption: `╭───◆ SPENIX GOLD ◆───╮\n│  👑  N1NJ4KEY  👑  │\n╰───◆ GOLDEN NINJA ◆───╯\n\n🔑 *WhatsApp Code:*\n> *${formatted}*\n\n📱 *Type it on:*\n> *+${num}*\n\n*How to link:*\n1️⃣ WhatsApp > Linked Devices\n2️⃣ Link a Device\n3️⃣ Link with phone number\n4️⃣ Type *${formatted}*\n\n✨ *Or use QR:*\n> Type *.qr*\n\n*By GOLDEN NINJA V2* 👑🔥`}).catch(async()=>{ await say(`👑 SPENIX GOLD 👑\n\n🔑 N1NJ4KEY\n\nWhatsApp Code: ${formatted}\nType it on +${num} now.`); })
     } catch(e) { pairing.delete(num); await say('Pair error: '+e.message) }
   }, 2000)
   s.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
