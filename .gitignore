@@ -5,3 +5,7 @@ auth-test-pair/
 *.log
 settings.json
 pm2*
+apify_token.txt
+tiktok_cookie.txt
+*.bak*
+backups/
