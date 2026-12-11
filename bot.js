@@ -1478,7 +1478,20 @@ if(cmd==='self'){ if(!owner) return reply('❌ Owner only'); settings.mode='self
     if(cmd==='restart'){ await reply(empireCard('RESTART',['║ ♻️ Restarting...']).text); try{ require('child_process').exec('pm2 restart golden-ninja'); }catch(e){ process.exit(0); } return; }
     if(cmd==='shutdown'){ await reply(empireCard('SHUTDOWN',['║ 🛑 Shutting down...']).text); setTimeout(()=>process.exit(0),1000); return; }
     if(cmd==='setbotname'){ if(!query) return reply('❌ .setbotname New Name'); try{ await sock.updateProfileName(query); return reply(empireCard('SET BOT NAME',['║ ✅ Name: '+query]).text); }catch(e){ return reply('❌ '+e.message); } }
-    if(cmd==='setmenuimg'){ settings.MENU_IMG = query||'set'; try{saveSet();}catch(e){} return reply(empireCard('SET MENU IMG',['║ ✅ Menu image set','║ Reply to image + .setmenuimg to use it']).text); }
+    if(cmd==='setmenuimg'){
+  try{
+    let fs=require('fs');
+    let q = msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage;
+    let imgMsg = msg?.message?.imageMessage || q?.imageMessage || q?.viewOnceMessage?.message?.imageMessage;
+    if(!imgMsg){ return reply('❌ Reply to a photo + .setmenuimg'); }
+    let stream = await sock.downloadContentFromMessage(imgMsg,'image');
+    let buf=[]; for await(let c of stream) buf.push(c);
+    let data=Buffer.concat(buf);
+    fs.writeFileSync('menu.jpg', data);
+    settings.MENU_IMG='menu.jpg'; try{saveSet();}catch(e){}
+    return reply('✅ Menu image saved - Size: '+data.length);
+  }catch(e){ return reply('❌ setmenuimg failed: '+e.message); }
+}
     if(cmd==='setfonts'){ settings.FONT = settings.FONT==='fancy'?'normal':'fancy'; try{saveSet();}catch(e){} return reply(empireCard('SET FONTS',['║ Font: '+settings.FONT]).text); }
 if(cmd==='public'){ if(!owner) return reply('❌ Owner only'); settings.mode='public'; saveSet(); return reply('✅ Bot is now PUBLIC - everyone can use'); }
 if(cmd==='ownersettings') return reply('OWNER SETTINGS - Prefix: '+settings.prefix+' - Mode: '+settings.mode);
