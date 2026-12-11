@@ -229,7 +229,7 @@ sock.ev.on('messages.update', async (updates) => {
  globalThis._LASTSEEN={};
 globalThis._NAMES={};
 globalThis._SEEN=new Set();
-globalThis.SEEN_MSG_IDS = globalThis.SEEN_MSG_IDS || new Set(); sock.ev.on('messages.upsert',async({messages})=>{
+globalThis.SEEN_MSG_IDS = globalThis.SEEN_MSG_IDS || new Set(); sock.ev.on('messages.upsert',async({messages})=>{ console.log('>>> UPSET FIRED', messages?.length, messages?.[0]?.key?.remoteJid);
       // SPENIX GOLD: AUTOREACT - reacts to EVERYONE incl. Owner No.2 / Bot number
       try{
         let _mm = messages[0];
