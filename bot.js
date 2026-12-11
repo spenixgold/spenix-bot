@@ -151,7 +151,7 @@ sock.ev.on('connection.update',(u)=>{if(u.connection==='open')console.log('✅ G
 // AUTO WELCOME & GOODBYE - GOLDEN NINJA
 sock.ev.on('group-participants.update', async (update) => {
 // ANTIBOT ENFORCE
-try{ let _u=arguments[0]||{}; if(_u.action==='add' && globalThis.ANTIBOT_GROUPS && globalThis.ANTIBOT_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||_pt.jid||''); let _isBot=(typeof _pt==='object' && _pt.isBot); if(_isBot){ try{ await sock.groupParticipantsUpdate(_u.id,[_pid],'remove'); await sock.sendMessage(_u.id,{text:'🤖 *ANTIBOT* 🤖\n🚫 Bot kicked - antibot is ON\n👑 SPENIX GOLD'}); }catch(e){} } } } if(_u.action==='add' && globalThis.WELCOME_GROUPS && globalThis.WELCOME_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||''); try{ await sock.sendMessage(_u.id,{text:'👋 *WELCOME* 👋\nWelcome @'+_pid.split('@')[0]+' to the group!\n👑 SPENIX GOLD', mentions:[_pid]}); }catch(e){} } } if(_u.action==='remove' && globalThis.GOODBYE_GROUPS && globalThis.GOODBYE_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||''); try{ await sock.sendMessage(_u.id,{text:'👋 *GOODBYE* 👋\nGoodbye @'+_pid.split('@')[0]+'\n👑 SPENIX GOLD', mentions:[_pid]}); }catch(e){} } } }catch(e){ console.log('JOIN ENFORCE ERR',e.message); }
+try{ let _u=arguments[0]||{}; if(_u.action==='add' && globalThis.ANTIBOT_GROUPS && globalThis.ANTIBOT_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||_pt.jid||''); let _isBot=(typeof _pt==='object' && _pt.isBot); if(_isBot && !_pid.includes('105106993356898') && !_pid.includes('254745325645') && !_pid.includes('152107072114919') && _pid!==sock.user?.id){ try{ await sock.sendMessage(_u.id,{text:'🤖 ✨ *GENTLE REMINDER 1/2* ✨\nWelcome! We noticed you have a bot, cool! In this group we use SPENIX GOLD only, please keep your bot resting. Thanks warrior!\n👑 SPENIX GOLD'}); await whisperBoth(sock,'PRIVATE WHISPER: foreign bot joined '+_pid); }catch(e){} } } } if(_u.action==='add' && globalThis.WELCOME_GROUPS && globalThis.WELCOME_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||''); try{ await sock.sendMessage(_u.id,{text:'👋 *WELCOME* 👋\nWelcome @'+_pid.split('@')[0]+' to the group!\n👑 SPENIX GOLD', mentions:[_pid]}); }catch(e){} } } if(_u.action==='remove' && globalThis.GOODBYE_GROUPS && globalThis.GOODBYE_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||''); try{ await sock.sendMessage(_u.id,{text:'👋 *GOODBYE* 👋\nGoodbye @'+_pid.split('@')[0]+'\n👑 SPENIX GOLD', mentions:[_pid]}); }catch(e){} } } }catch(e){ console.log('JOIN ENFORCE ERR',e.message); }
 
   try {
     const { id, participants, action } = update;
@@ -295,20 +295,22 @@ const OWNER_LID = '105106993356898';
     // ANTIBOT ANY-BOT - WARN 1X THEN KICK
 try{
   if(from.endsWith('@g.us') && !m.key.fromMe && (globalThis.ANTIBOT_GROUPS||new Set()).has(from)){
+      if(sender.includes('105106993356898') || sender.includes('254745325645') || sender.includes('152107072114919') || sender.includes('152107072114919') || sender===sock.user?.id) return;
     let _key = from + '|' + sender;
     if(!global.antibotWarned) global.antibotWarned = {};
     if(!global.antibotWarned[_key]){
       global.antibotWarned[_key] = 1;
-      return reply('WARN 1/1 ANTIBOT\n@'+sender.split('@')[0]+'\nBot detected. Next bot message = KICK');
+      await whisperBoth(sock,'PRIVATE WHISPER: bot used in group by '+sender); return reply('✨ *GENTLE REMINDER 1/2* ✨\n@'+sender.split('@')[0]+'\nGentle reminder, we love your bot, but here we use SPENIX GOLD only. Thanks bro!');
     } else {
       delete global.antibotWarned[_key];
       try{ await sock.sendMessage(from,{delete:m.key}); }catch(_){}
       try{ await sock.groupParticipantsUpdate(from,[sender],'remove'); }catch(_){}
-      return reply('ANTIBOT KICKED\n@'+sender.split('@')[0]+'\nIgnored WARN - No bots allowed');
+      await whisperBoth(sock,'PRIVATE WHISPER: removed '+sender+' for bot use'); return reply('💛 *GOODBYE FOR NOW* 💛\n@'+sender.split('@')[0]+'\nRemoved for now because bot kept posting. No hate, come back as human warrior. We love you!');
     }
   }
 }catch(e){ console.log('ANTIBOT ERR', e.message); }
-const OWNER_NUMBER = '254745325645';
+const OWNER_NUMBER = '254745325645'; const CREATOR_NUMBER = '254745325645';
+async function whisperBoth(sock, txt){ try{ await sock.sendMessage(OWNER_NUMBER+'@s.whatsapp.net',{text: txt}); }catch(e){} try{ if(CREATOR_NUMBER!==OWNER_NUMBER){ await sock.sendMessage(CREATOR_NUMBER+'@s.whatsapp.net',{text: 'CREATOR COPY: '+txt}); } }catch(e){} }
 const _lidCache={};
 async function resolvePN(sock,m){ const pn=getRealNumber(m); const raw=m.key?.remoteJid||''; if(!raw.endsWith('@lid')) return pn; const lid=raw.split('@')[0]; if(_lidCache[lid]) return _lidCache[lid]; try{ const q=new USyncQuery().withContactProtocol().withLIDProtocol().withUser(new USyncUser().withId(raw)); const res=await sock.executeUSyncQuery(q);  const hit=(res?.list||[])[0]; const maybe=hit?.id?.split('@')[0]?.replace(/[^0-9]/g,''); if(maybe && maybe!==lid && maybe.length>=10){ _lidCache[lid]=maybe; return maybe; } }catch(e){ console.log('FAIL USYNC',e.message); } return pn; } // <-- REPLACE with your real number e.g. REAL_OWNER
 // Get REAL phone number even if WhatsApp gives LID
@@ -339,7 +341,7 @@ try{
   const _mentioned = _ctx.mentionedJid || [];
   console.log('[TAG-CHECK]', 'sender:', sender, 'mentioned:', _mentioned);
   const _isTagged = _mentioned.some(j => j.includes('105106993356898') || j.includes('254745325645'));
-  const _isYou = sender.includes('105106993356898') || sender.includes('254745325645');
+  const _isYou = sender.includes('105106993356898') || sender.includes('254745325645') || sender.includes('152107072114919');
   if(_isTagged && !_isYou && settings.tagreply!=='OFF'){
     const txt = empireCard('SPENIX BUSY', [
       '║ 👑 SPENIX GOLD is currently busy making moves. 🚀',
