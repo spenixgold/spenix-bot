@@ -136,6 +136,7 @@ async function startUserBot(number) {
     if (u.connection === 'close') { setTimeout(() => startUserBot(number), 3000); }
   });
   userSock.ev.on('messages.upsert', async ({ messages }) => {
+  console.log('MSG IN [USER]:', messages?.[0]?.key?.remoteJid, messages?.[0]?.key?.fromMe);
     const m = messages[0]; if (!m.message || m.key.fromMe) return;
     const txt = (m.message.conversation || m.message.extendedTextMessage?.text || '').trim();
     if (txt === '.ping') await userSock.sendMessage(m.key.remoteJid, { text: '🏓 Pong! Your own SPENIX bot is online 👑' });
