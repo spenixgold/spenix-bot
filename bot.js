@@ -101,7 +101,7 @@ const cleanNum=(s)=>s.replace(/[^0-9]/g,'').replace(/^0/,'254');
 function runtime(){ const s=Math.floor((Date.now() - globalThis.BOT_START)/1000); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60; return `${h}h ${m}m ${sec}s`; }
 async function start(){
  const {version}=await fetchLatestBaileysVersion();
- const {state,saveCreds}=await useMultiFileAuthState('/data/data/com.termux/files/home/spenix-bot-test/auth');
+ const {state,saveCreds}=await useMultiFileAuthState('auth');
  const sock=makeWASocket({logger: require('pino')({level:'silent'}),version,auth:state,printQRInTerminal:true,browser:['Ubuntu','Chrome','131.0.6778.0'],connectTimeoutMs: 60000, keepAliveIntervalMs:5000,syncFullHistory:false,markOnlineOnConnect:true});
  sock.ev.on('creds.update',saveCreds);
     // PAIRING ONLY - TEMP FOR NEW NUMBER
