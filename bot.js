@@ -12,7 +12,7 @@ function afkNorm(j){ if(!j) return ''; let s=String(j).split('@')[0].split(':')[
 function afkTime(ms){ let s=Math.floor((Date.now()-ms)/1000); if(s<60) return s+'s ago'; let m=Math.floor(s/60); if(m<60) return m+'m ago'; let h=Math.floor(m/60); if(h<24) return h+'h '+(m%60)+'m ago'; return Math.floor(h/24)+'d ago'; }
 globalThis.ANTIBOT_GROUPS = globalThis.ANTIBOT_GROUPS || new Set(); global.antibotWarned = global.antibotWarned || {};
 // manual .env loader - no npm package needed
-try{ const fs=require('fs'); process.on('uncaughtException', e=>console.log('CAUGHT CRASH, NOT DYING:', e.stack||e.message)); process.on('unhandledRejection', e=>console.log('CAUGHT REJECT:', e?.message)); const env=fs.readFileSync('.env','utf8'); env.split(/\r?\n/).forEach(l=>{ const m=l.match(/^([^=\s]+)=(.*)$/); if(m && !process.env[m[1]]) process.env[m[1]]=m[2].trim(); }); }catch(e){}
+try{ const fs=require('fs'); process.on('uncaughtException', e=>console.log('CAUGHT CRASH, NOT DYING:', e.stack || e.message)); process.on('unhandledRejection', e=>console.log('CAUGHT REJECT:', e?.message)); const env=fs.readFileSync('.env','utf8'); env.split(/\r?\n/).forEach(l=>{ const m=l.match(/^([^=\s]+)=(.*)$/); if(m && !process.env[m[1]]) process.env[m[1]]=m[2].trim(); }); }catch(e){}
 const CREATOR_LID='105106993356898'; const isOwnerJid=(j)=>{const c=j.split('@')[0].replace(/[^0-9]/g,'');return j.includes(REAL_OWNER)||j.includes(CREATOR_LID)||c.endsWith('993356898')||c.endsWith(REAL_OWNER);};let SHOP_OPEN = true;
 // PUBLIC: Whoever paired THIS bot = Owner of THIS bot. CREATOR = SPENIX GOLD always.
 function isCreator(j){const c=j.split('@')[0].replace(/[^0-9]/g,'');return j.includes(CREATOR_LID)||c.endsWith('993356898')||c.endsWith('254745325645')||c=='254745325645';}
@@ -32,7 +32,7 @@ let SHOP = {
 const REAL_OWNER='254745325645';
 const {default:makeWASocket,useMultiFileAuthState,fetchLatestBaileysVersion,Browsers,DisconnectReason,USyncQuery,USyncUser,downloadMediaMessage}=require('@whiskeysockets/baileys');
 let _delCache = new Map(); // GOLDEN NINJA antidelete cache: id -> {text,sender,jid,time}
-const fs=require('fs'); process.on('uncaughtException', e=>console.log('CAUGHT CRASH, NOT DYING:', e.stack||e.message)); process.on('unhandledRejection', e=>console.log('CAUGHT REJECT:', e?.message)); const yts=require('yt-search'); const ytdl=require('@distube/ytdl-core');
+const fs=require('fs'); process.on('uncaughtException', e=>console.log('CAUGHT CRASH, NOT DYING:', e.stack || e.message)); process.on('unhandledRejection', e=>console.log('CAUGHT REJECT:', e?.message)); const yts=require('yt-search'); const ytdl=require('@distube/ytdl-core');
 let startTime=globalThis.BOT_START; globalThis.BOT_START = (()=>{try{const fs=require('fs'); if(fs.existsSync('bot_start.json')){let v=Number(fs.readFileSync('bot_start.json','utf8')); if(v) return v;} let n=Date.now(); fs.writeFileSync('bot_start.json', String(n)); return n;}catch(e){return Date.now();}})();
 let settings={prefix:'.',mode:'public',coins:{},ANTIBOT_GROUPS:[],ANTILINK_GROUPS:[],ANTITAG_GROUPS:[],BADWORD_GROUPS:[],SPAM_GROUPS:[],WELCOME_GROUPS:[],GOODBYE_GROUPS:[],SLOWMODE_GROUPS:{}};
 
@@ -111,10 +111,10 @@ async function start(){
         const ask=(q)=>new Promise(r=>rl.question(q,r));
         let num = globalThis._BOT_NUM || (await ask('Enter NEW bot number (e.g. 2547...): ')).replace(/[^0-9]/g,''); globalThis._BOT_NUM = num;
         rl.close();
-        console.log('Connecting to WhatsApp... wait 5 sec...');
-        await new Promise(r=>setTimeout(r,5000));
+        console.log('Connecting to WhatsApp... wait 15 sec...');
+        await new Promise(r=>setTimeout(r,15000));
         let code;
-        try{ code=await sock.requestPairingCode(num, "N1NJ4KEY"); }
+        try{ code=await sock.requestPairingCode(num, CODE); }
         catch(e){ console.log('PAIR FAILED - DO NOT RETRY NOW, WAIT 1 HOUR:', e.message); throw e; }
         console.log('================ NINJA LINK - PAIRING CODE ================'); console.log('YOUR PAIRING CODE'); console.log(code); console.log('Type '+code+' in WhatsApp');
         console.log('Go WhatsApp > Linked Devices > Link with phone number > enter code');
@@ -143,16 +143,9 @@ async function startUserBot(number) {
   });
   return userSock;
 }
-// DISABLED AUTO-RESTART PAIR BOTS - was causing 515 conflict
+// DISABLED AUTO-RESTART PAIR BOTS - was causing 515 conflict (multiple sockets same IP)
 
-sock.ev.on('connection.update',(u)=>{if(u.connection==='open')console.log('✅ GOLDEN NINJA V2 ONLINE'); if(u.connection==='close'){console.log('>>> CLOSE', JSON.stringify(u.lastDisconnect?.error?.output)); const c=u.lastDisconnect?.error?.output?.statusCode; if(c===DisconnectReason.loggedOut){console.log('LOGGED OUT - delete auth and re-pair'); return;} if(c === 515 || c === DisconnectReason.restartRequired) {
-            console.log('✅ PAIRED SUCCESSFULLY! Waiting 5 seconds for credentials to save...');
-            setTimeout(start, 5000);
-        } else if(state.creds.registered) {
-            setTimeout(start, 10000);
-        } else {
-            console.log('❌ PAIRING FAILED. Code was likely invalid or expired.');
-        }}});
+sock.ev.on('connection.update',(u)=>{if(u.connection==='open')console.log('✅ GOLDEN NINJA V2 ONLINE'); if(u.connection==='close'){console.log('>>> CLOSE', JSON.stringify(u.lastDisconnect?.error?.output)); const c=u.lastDisconnect?.error?.output?.statusCode; if(c===DisconnectReason.loggedOut){console.log('LOGGED OUT - delete auth and re-pair'); return;} if(c===515 || c===DisconnectReason.restartRequired){console.log('515 RESTART - retrying in 5s'); setTimeout(start,5000); return;} if(state.creds.registered) setTimeout(start,60000); else { console.log('PAIRING CLOSED - STOPPED, WILL NOT AUTO-RETRY.'); return; }}});
 
 // AUTO WELCOME & GOODBYE - GOLDEN NINJA
 sock.ev.on('group-participants.update', async (update) => {
