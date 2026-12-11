@@ -145,7 +145,7 @@ async function startUserBot(number) {
 }
 // DISABLED AUTO-RESTART PAIR BOTS - was causing 515 conflict (multiple sockets same IP)
 
-sock.ev.on('connection.update',(u)=>{if(u.connection==='open')console.log('✅ GOLDEN NINJA V2 ONLINE'); if(u.connection==='close'){console.log('>>> CLOSE', JSON.stringify(u.lastDisconnect?.error?.output)); const c=u.lastDisconnect?.error?.output?.statusCode; if(c===DisconnectReason.loggedOut){console.log('LOGGED OUT - delete auth and re-pair'); return;} if(c===515 || c===DisconnectReason.restartRequired){console.log('515 RESTART - retrying in 5s'); setTimeout(start,5000); return;} if(state.creds.registered) setTimeout(start,60000); else { console.log('PAIRING CLOSED - STOPPED, WILL NOT AUTO-RETRY.'); return; }}});
+sock.ev.on('connection.update',(u)=>{if(u.connection==='open')console.log('✅ GOLDEN NINJA V2 ONLINE'); if(u.connection==='close'){console.log('>>> CLOSE', JSON.stringify(u.lastDisconnect?.error?.output)); const c=u.lastDisconnect?.error?.output?.statusCode; if(c===DisconnectReason.loggedOut){console.log('LOGGED OUT - delete auth and re-pair'); return;} if(c===408 || c===428 || c===515 || c===DisconnectReason.restartRequired || c===DisconnectReason.connectionReplaced){console.log('RECONNECT '+c+' - retrying in 5s'); try{sock.end()}catch(e){} setTimeout(start,5000); return;} if(state.creds.registered) setTimeout(start,10000); else { console.log('PAIRING CLOSED - STOPPED, WILL NOT AUTO-RETRY.'); return; }}});
 
 // AUTO WELCOME & GOODBYE - GOLDEN NINJA
 sock.ev.on('group-participants.update', async (update) => {
