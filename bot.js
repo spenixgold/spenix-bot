@@ -228,7 +228,7 @@ sock.ev.on('messages.update', async (updates) => {
  globalThis._LASTSEEN={};
 globalThis._NAMES={};
 globalThis._SEEN=new Set();
-sock.ev.on('messages.upsert',async({messages})=>{
+globalThis.SEEN_MSG_IDS = globalThis.SEEN_MSG_IDS || new Set(); sock.ev.on('messages.upsert',async({messages})=>{
       // SPENIX GOLD: AUTOREACT - reacts to EVERYONE incl. Owner No.2 / Bot number
       try{
         let _mm = messages[0];
@@ -267,7 +267,7 @@ try{ for(let _mm of (messages||[])){ let _snd=_mm.key?.participant||_mm.key?.rem
   }catch(e){}
   // GOLDEN NINJA: cache every message for antidelete
   try{ for(const mm of (messages||[])){ if(mm.key && mm.key.id){ let t = mm.message?.conversation || mm.message?.extendedTextMessage?.text || mm.message?.imageMessage?.caption || mm.message?.videoMessage?.caption || ''; if(t) _delCache.set(mm.key.id, {text:t, sender: mm.key.participant||mm.key.remoteJid, jid: mm.key.remoteJid, time: new Date().toLocaleString()}); if(_delCache.size>500){ let k=_delCache.keys().next().value; _delCache.delete(k); } } } }catch(e){}
-  const m=messages[0]; console.log('MSG IN:', m.key?.remoteJid, m.key?.fromMe); if(!m.message) return; // ALLOW fromMe so owner can test from bot phone
+  const m=messages[0]; if(m && m.key && m.key.id){ if(globalThis.SEEN_MSG_IDS.has(m.key.id)) return; globalThis.SEEN_MSG_IDS.add(m.key.id); if(globalThis.SEEN_MSG_IDS.size>500) globalThis.SEEN_MSG_IDS.clear(); } console.log('MSG IN:', m.key?.remoteJid, m.key?.fromMe); if(!m.message) return; // ALLOW fromMe so owner can test from bot phone
   let raw=(m.message.conversation||m.message.extendedTextMessage?.text||m.message.imageMessage?.caption||m.message.videoMessage?.caption||'').trim(); if(!raw) return;
   if(m.key.fromMe && !raw.startsWith('.')) return; // ignore own bot replies
 const from=m.key.remoteJid; const isGroup=from.endsWith('@g.us');
