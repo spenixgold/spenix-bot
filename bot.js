@@ -287,7 +287,7 @@ const from=m.key.remoteJid; const isGroup=from.endsWith('@g.us');
         try { await sock.sendPresenceUpdate('recording', from); await new Promise(r=>setTimeout(r, 1500)); } catch(e){} 
     } else if(false && settings.autotyping === 'ON') { 
         try { await sock.sendPresenceUpdate('composing', from); await new Promise(r=>setTimeout(r, 1500)); } catch(e){} 
-    } if(typeof text==='string' && !text.startsWith('╔') && !text.startsWith('```') && !text.includes('EMPIRE COMMAND')){ const _lines=text.split('\n').slice(0,12); try{ text=empireCard('GOLDEN NINJA', _lines).text; }catch{} } }catch{} const card = { text };
+    } if(typeof text==='string' && !text.startsWith('╔') && !text.startsWith('亗') && !text.startsWith('```') && !text.includes('EMPIRE COMMAND')){ const _lines=text.split('\n').slice(0,12); try{ text=empireCard('GOLDEN NINJA', _lines).text; }catch{} } }catch{} const card = { text };
   for(let _try=0;_try<3;_try++){ try{ return await sock.sendMessage(from, card); }catch(e){ console.log('REPLY FAIL try'+_try+':', e.message); if(_try<2) await new Promise(r=>setTimeout(r,5000)); else return null; } }
 }; // QUOTED ON - with fallback
 const OWNER_LID = '105106993356898';
@@ -1197,18 +1197,16 @@ try{
 
 // ===== EMPIRE CARD HELPER =====
 function empireCard(title, lines){
-  try{
-    let t = String(title||'GOLDEN NINJA').toUpperCase().replace(/[╔╗╚╝═║╠╣☆★]/g,'').trim();
-    let arr = Array.isArray(lines)? lines : [String(lines||'')];
-    let body = arr.map(l=>{
-      let x = String(l||'').replace(/^\s*║\s*/,'').replace(/\s*║\s*$/,'').trim();
-      x = x.replace(/\s*★\s*$/,'').replace(/\s*☆\s*$/,'');
-      if(!x) return '';
-        return '║ '+x+' ☆';
-    }).join('\n');
-    return {text: '╔═══════════════☆\n☆  🤖 '+t+' ☆\n╠═══════════════☆\n'+body+'\n╚═══════════════☆'};
-  }catch(e){ return {text: String(title)+'\n'+String(lines)}; }
+  let arr = Array.isArray(lines)? lines : [String(lines||'')];
+  let cleanLines = arr.map(l=>{
+    let x = String(l||'').replace(/^\s*║\s*/,'').replace(/\s*║\s*$/,'').trim();
+    x = x.replace(/\s*[★☆]\s*$/,'');
+    return x;
+  }).filter(x=>x!=='');
+  let tt = String(title||'GOLDEN NINJA').toUpperCase();
+  return {text: '亗 👑 *SPENIX GOLD* 👑 亗\n🥷 ━━━ *'+tt+'* ━━━ 🥷\n\n' + cleanLines.join('\n') + '\n\n_✦ SPENIX GOLD • GOLDEN NINJA ✦_'};
 }
+
 async function getTargetUser(q, msg){
   // quoted / tagged / number
   try{
@@ -1467,8 +1465,8 @@ if(cmd==='self'){ if(!owner) return reply('❌ Owner only'); settings.mode='self
     if(cmd==='cleartmp'){ try{ const fs2=require('fs'); let f=fs2.existsSync('./tmp')?fs2.readdirSync('./tmp'):[]; f.forEach(x=>{try{fs2.unlinkSync('./tmp/'+x);}catch(e){}}); return reply(empireCard('CLEAR TMP',['║ ✅ Cleared '+f.length+' files']).text); }catch(e){ return reply('❌ '+e.message); } }
     if(cmd==='join'){ if(!query) return reply(empireCard('JOIN',['║ ❌ Give group link','║ .join https://chat.whatsapp.com/...']).text); try{ let m1 = String(query).match(/chat\.whatsapp\.com\/([A-Za-z0-9]{10,30})/); let code = m1 ? m1[1] : String(query).trim().split('/').pop().split('?')[0].trim(); if(!code || code.length < 10) return reply('❌ Bad link bro. Send full link'); let id=null; let lastErr=''; try{ id = await sock.groupAcceptInvite(code); }catch(e1){ lastErr=e1.message||String(e1); try{ id = await sock.groupAcceptInviteCode(code); }catch(e2){ lastErr=e2.message||String(e2); } } if(!id) return reply('❌ Join failed: '+lastErr); await new Promise(r=>setTimeout(r,2000)); let name=''; let amIn=false; let cnt=0; try{ let md=await sock.groupMetadata(id); name=md.subject||''; cnt=md.participants?.length||0; let myJid=String(sock?.user?.id||'').split(':')[0]; let myLid=String(sock?.user?.lid||'').split(':')[0].replace(/[^0-9]/g,''); amIn=(md.participants||[]).some(x=>{ let pid=String(x.id||''); let plid=String(x.lid||''); return pid.includes(myJid) || plid.includes(myJid) || (myLid && (pid.includes(myLid) || plid.includes(myLid))); }); if(!amIn){ try{ let all=await sock.groupFetchAllParticipating(); if(all && all[id]) amIn=true; }catch(e){} } }catch(e){} if(!amIn){ return reply('❌ Join FAILED - bot is NOT in group yet.\n║ Link: '+code+'\n║ Reason: '+lastErr+'\n║ Try: link may need approval, or bot was removed / link expired. Ask admin to add bot manually.'); } return reply(empireCard('JOIN',['║ ✅ REALLY Joined','║ '+(name||id),'║ Members: '+cnt]).text); }catch(e){ return reply('❌ Join failed: '+(e.message||e)); } }
     if(cmd==='listgc'){ try{ let g=await sock.groupFetchAllParticipating(); let seen={}; for(let id of Object.keys(g)){ let subj=''; let cnt=0; try{ let md=await sock.groupMetadata(id); subj=md.subject||g[id]?.subject||''; cnt=md.participants?.length||g[id]?.participants?.length||0; }catch(e){ subj=g[id]?.subject||''; cnt=g[id]?.participants?.length||0; } if(!subj) continue; let key=subj.toLowerCase().trim(); if(!seen[key] || cnt > seen[key].cnt){ seen[key]={name:subj,cnt:cnt}; } } let arr=Object.values(seen).sort((a,b)=>b.cnt-a.cnt); let lines=arr.map((x,i)=>'║ '+(i+1)+'. '+x.name+' ('+x.cnt+' members)'); if(!lines.length) lines.push('║ No groups found'); return reply(empireCard('MY GROUPS',['║ Total: '+arr.length,'║ Note: Archived groups do NOT show - unarchive to see them'].concat(lines)).text); }catch(e){ return reply('❌ .listgc failed: '+e.message); } }
-    if(cmd==='edit'){ if(!query) return reply('❌ .edit new text (reply to bot message)'); try{ let ctx=msg?.message?.extendedTextMessage?.contextInfo; if(!ctx?.stanzaId) return reply('❌ Reply to bot message to edit'); await sock.sendMessage(from,{text:query, edit: ctx}); return; }catch(e){ return reply('❌ '+e.message); } }
-    if(cmd==='forward'){ if(!query && !msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage) return reply('❌ Reply to a message + .forward jid'); try{ let ctx=msg?.message?.extendedTextMessage?.contextInfo; await sock.sendMessage(query||from,{forward:{key:ctx?.stanzaId?{remoteJid:from,id:ctx.stanzaId}:undefined,message:ctx?.quotedMessage}}); return reply(empireCard('FORWARD',['║ ✅ Forwarded']).text); }catch(e){ return reply('❌ '+e.message); } }
+            if(cmd==='edit'){ if(!query){ await sock.sendMessage(from,{text:'❌ Reply to MY message + .edit new text'}); return; } try{ let ctx=msg?.message?.extendedTextMessage?.contextInfo; if(!ctx?.stanzaId){ await sock.sendMessage(from,{text:'❌ Long-press MY message > Reply > .edit new text'}); return; } let myId = sock.user?.id || ''; await sock.sendMessage(from,{text:query, edit:{remoteJid:from, id:ctx.stanzaId, fromMe:true, participant:myId}}); await sock.sendMessage(from,{text:'✨ ━━━ GOLDEN NINJA ━━━ ✨\n\n👑 *SPENIX GOLD* 👑\n✏️ *EDITED* ✏️\n\n✅ Changed to:\n> _'+query+'_\n\n👀 Look above — it changed live\n\n━━━━━━━━━━━━━━\n_✦ GOLDEN 🥷 SPENIX GOLD TECHNOLOGIES 👑 ✦_'}); return; }catch(e){ await sock.sendMessage(from,{text:'❌ Edit failed: '+e.message}); return; } }
+                    if(cmd==='forward'){ try{ let ctx=msg?.message?.extendedTextMessage?.contextInfo; let qm=ctx?.quotedMessage; if(!qm){ await sock.sendMessage(from,{text:'❌ Reply to a message + .forward 2547...'}); return; } let num=(query||'').replace(/[^0-9]/g,''); if(!num){ await sock.sendMessage(from,{text:'❌ .forward 2547... (reply to message)'}); return; } let jid=num+'@s.whatsapp.net'; let txt = qm.conversation || qm.extendedTextMessage?.text || qm.imageMessage?.caption || qm.videoMessage?.caption || ''; let img = qm.imageMessage; let vid = qm.videoMessage; let fwdCard = '✨ ━━━━━━━━━━━━━━━ ✨\n👑 *SPENIX GOLD* 👑\n🥷 ━━━ *GOLDEN NINJA* ━━━ 🥷\n━━━━━━━━━━━━━━━\n\n💬 *Forwarded Message:*\n' + (txt || '[Photo / Media]') + '\n\n━━━━━━━━━━━━━━━\n↗️ *Forwarded by GOLDEN 🥷 SPENIX GOLD TECHNOLOGIES 👑*\n✦ _GOLDEN NINJA • SPENIX GOLD_ ✦'; if(img){ try{ let stream = await sock.downloadContentFromMessage(img, 'image'); let buf=[]; for await(let c of stream) buf.push(c); let media=Buffer.concat(buf); await sock.sendMessage(jid,{image:media, caption: fwdCard}); }catch(e){ await sock.sendMessage(jid,{text: fwdCard}); } } else if(vid){ try{ let stream = await sock.downloadContentFromMessage(vid, 'video'); let buf=[]; for await(let c of stream) buf.push(c); let media=Buffer.concat(buf); await sock.sendMessage(jid,{video:media, caption: fwdCard}); }catch(e){ await sock.sendMessage(jid,{text: fwdCard}); } } else { await sock.sendMessage(jid,{text: fwdCard}); } await sock.sendMessage(from,{text:'✨ ━━━ GOLDEN NINJA ━━━ ✨\n\n👑 *SPENIX GOLD* 👑\n🥷 *FORWARDED* 🥷\n\n✅ Delivered to *+'+num+'*\n📩 Receiver got a beautiful card\n\n━━━━━━━━━━━━━━\n_✦ GOLDEN 🥷 SPENIX GOLD TECHNOLOGIES 👑 ✦_'}); return; }catch(e){ await sock.sendMessage(from,{text:'❌ Forward failed: '+e.message}); return; } }
     if(cmd==='getprivacy'){ try{ let s=await sock.fetchPrivacySettings(true); return reply(empireCard('PRIVACY',['║ LastSeen: '+(s.last||'-'),'║ Profile: '+(s.profile||'-'),'║ About: '+(s.status||'-'),'║ ReadReceipts: '+(s.readreceipts||'-')]).text); }catch(e){ return reply('❌ '+e.message); } }
     if(cmd==='lastseen'){ if(!target) return reply('❌ Tag user'); try{ let s=await sock.fetchStatus(target); return reply(empireCard('LAST SEEN',['║ 👤 @'+tNum,'║ Status: '+(s?.status||'No status')]).text,{mentions:[target]}); }catch(e){ return reply('❌ '+e.message); } }
     if(cmd==='mypp'){ try{ let url=await sock.profilePictureUrl(sender,'image'); let buf=Buffer.from(await (await fetch(url)).arrayBuffer()); await sock.sendMessage(from,{image:buf,caption:'Your Profile Picture 👑'},{quoted:m}); }catch(e){ return reply('❌ No PP / Private'); } return; }
