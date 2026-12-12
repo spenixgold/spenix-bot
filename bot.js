@@ -294,10 +294,10 @@ const OWNER_LID = '105106993356898';
 
     // ANTIBOT ANY-BOT - WARN 1X THEN KICK
 try{
-  if(from.endsWith('@g.us') && !m.key.fromMe && (globalThis.ANTIBOT_GROUPS||new Set()).has(from) && !sender.includes('105106993356898') && !sender.includes('139269297426579') && !sender.includes('254745325645') && !sender.includes('152107072114919') && sender!==sock.user?.id){
+  if(from.endsWith('@g.us') && !m.key.fromMe && (globalThis.ANTIBOT_GROUPS||new Set()).has(from) && !String(raw||'').trim().startsWith('.') && !sender.includes('105106993356898') && !sender.includes('139269297426579') && !sender.includes('254745325645') && !sender.includes('152107072114919') && sender!==sock.user?.id){
       // whitelisted - antibot skipped, continue to commands
     let _key = from + '|' + sender;
-    if(!global.antibotWarned) global.antibotWarned = {};
+    if(!global.antibotWarned) global.antibotWarned = {}; // cleared - antibot fixed to ignore .commands
     if(!global.antibotWarned[_key]){
       global.antibotWarned[_key] = 1;
       await whisperBoth(sock,'PRIVATE WHISPER: bot used in group by '+sender); return reply('✨ *GENTLE REMINDER 1/2* ✨\n@'+sender.split('@')[0]+'\nGentle reminder, we love your bot, but here we use SPENIX GOLD only. Thanks bro!');
@@ -611,7 +611,8 @@ if(cmd==='chatbot' && ['business','normal','setbiz','mybiz','delbiz'].includes(a
       if(_raw.includes('--multi2')){ _multi=2; _raw=_raw.replace('--multi2','').trim(); }
       else if(_raw.includes('--multi')){ _multi=99; _raw=_raw.replace('--multi','').trim(); }
       let _parts = _raw.split('||').map(s=>s.trim()).filter(Boolean);
-      let _q = _parts.shift()||'Poll';
+  let _rawQ = m.message?.extendedTextMessage?.contextInfo?.participant || m.quoted?.participant || m.quoted?.sender || m.quoted?.key?.participant || null;
+  let _q = (_rawQ && !_rawQ.includes('@g.us') && _rawQ !== from) ? _rawQ : null;
       if(_parts.length < 2) return reply('❌ Usage: .poll Question || Opt1 || Opt2\nMulti: .poll --multi Question || Opt1 || Opt2');
       try{
         await sock.sendMessage(from, { poll: { name: _q, values: _parts, selectableCount: (_multi===99 ? _parts.length : _multi) } });
@@ -628,7 +629,15 @@ if(['add','kick','kickall','promote','demote','mute','unmute','lockgroup','unloc
     let meta=null; try{ if(from.includes('@g.us')) meta=await sock.groupMetadata(from); }catch(e){}
     const members = meta?.participants||[];
     const admins = members.filter(p=>p.admin).map(p=>p.id);
-    const isAdmin = admins.includes(sender);
+    const _cleanId = (s)=> String(s||'').split(':')[0].split('@')[0].replace(/[^0-9]/g,'');
+    const _senderNums = [_cleanId(sender), _cleanId(m.sender), _cleanId(m.key?.participant)].filter(Boolean);
+    const isAdmin = admins.some(a=> _senderNums.includes(_cleanId(a))) || members.some(mm=> mm.admin && (_senderNums.includes(_cleanId(mm.id)) || _senderNums.includes(_cleanId(mm.lid)) || _senderNums.includes(_cleanId(mm.phoneNumber))));
+    const isOwnerCmd = sender.includes('105106993356898') || sender.includes('139269297426579') || sender.includes('254745325645') || sender.includes('152107072114919') || sender===sock.user?.id || _senderNums.includes(_cleanId(sock.user?.id)) || _senderNums.includes(_cleanId(sock.user?.lid));
+    // === ADMIN-ONLY GATE - all admin commands reply to admins only ===
+    const _adminOnly = ['add','kick','kickall','promote','demote','mute','unmute','lockgroup','unlockgroup','revoke','grouplink','setname','setdesc','setgcpp','newgroup','leavegc','welcome','goodbye','antilink','antitag','antibot','antibadword','antispam','slowmode','warn','resetwarn','enable','disable','acceptall','rejectall','listrequest','tagall','hidetag'];
+    if(_adminOnly.includes(cmd) && !isAdmin && !isOwnerCmd){
+      return reply(empireCard('ADMIN ONLY',['║ ❌ Only GROUP ADMINS can use .'+cmd,'║ 👑 Ask an admin to run it']).text);
+    }
     // === SPENIX STICKER CHECK - nude stickers can't be auto-seen, so we block / count them ===
     try{
       let _isSticker = (m.message && m.message.stickerMessage) || (m.message && m.message.extendedTextMessage && m.message.extendedTextMessage.contextInfo && m.message.extendedTextMessage.contextInfo.quotedMessage && m.message.extendedTextMessage.contextInfo.quotedMessage.stickerMessage);
@@ -736,7 +745,7 @@ if(['add','kick','kickall','promote','demote','mute','unmute','lockgroup','unloc
         }
         // Try 2: download via constructed quoted message
         if(!_buf){
-          const _fake = { key: { remoteJid: from, id: m.message?.extendedTextMessage?.contextInfo?.stanzaId || m.key?.id, participant: m.message?.extendedTextMessage?.contextInfo?.participant || m.sender }, message: _qm };
+          const _fake = { key: { remoteJid: from, id: m.message?.extendedTextMessage?.contextInfo?.stanzaId || m.key?.id, participant: m.message?.extendedTextMessage?.contextInfo?.participant || sender }, message: _qm };
           try{ _buf = await downloadMediaMessage(_fake, 'buffer', {}, { reuploadRequest: sock.updateMediaMessage }); }catch(e2){ console.log('SETGCPP DL via fake FAIL:', e2.message); }
         }
         // Try 3: downloadContentFromMessage on image only
@@ -745,14 +754,24 @@ if(['add','kick','kickall','promote','demote','mute','unmute','lockgroup','unloc
           const _stream = await downloadContentFromMessage(_img, 'image'); let _chunks=[]; for await (const _c of _stream) _chunks.push(_c); _buf = Buffer.concat(_chunks);
         }
       }catch(e){ console.log('SETGCPP DL ALL FAIL:', e.message); }
-      if(!_buf) return reply(empireCard('SETGCPP',['║ ❌ Could not download image']).text);
-      await sock.updateProfilePicture(from, {img:_buf});
+      if(!_buf || !Buffer.isBuffer(_buf) || _buf.length < 100) return reply(empireCard('SETGCPP',['║ ❌ Could not download image','║ Try: send image again, reply to it']).text);
+      // Bot must be ADMIN to change GC DP
+      try{
+        let _clean = (s)=> String(s||'').split(':')[0].split('@')[0].replace(/[^0-9]/g,'');
+        let _meNums = [_clean(sock.user?.id), _clean(sock.user?.lid)].filter(Boolean);
+        let _amAdmin = admins.some(a=> _meNums.includes(_clean(a))) || (members||[]).some(mm=> mm.admin && (_meNums.includes(_clean(mm.id)) || _meNums.includes(_clean(mm.lid)) || _meNums.includes(_clean(mm.phoneNumber))));
+        console.log('SETGCPP ADMIN CHECK meNums=', _meNums, 'amAdmin=', _amAdmin);
+        if(!_amAdmin) return reply(empireCard('SETGCPP',['║ ❌ Bot is NOT ADMIN','║ Make SPENIX GOLD admin first']).text);
+      }catch(_){}
+      try{ await sock.updateProfilePicture(from, _buf); }
+      catch(_e1){ console.log('SETGCPP updateProfilePicture buf FAIL:', _e1.message); await sock.updateProfilePicture(from, {img:_buf}); }
       return reply(empireCard('SETGCPP',['║ 🖼️ GROUP DP CHANGED','║ 📊 Status: ✅ DONE']).text);
     }catch(e){ return reply(empireCard('SETGCPP',['║ ❌ Failed to change DP','║ Reason: '+(e.message||'Bot must be ADMIN')]).text); } }
     if(cmd==='gcstatus'){ return reply(empireCard('GC STATUS',['║ 🏷️ Name: '+(meta?.subject||'Unknown'),'║ 👥 Members: '+memCount,'║ 👑 Admins: '+admins.length,'║ 🔒 Locked: '+(meta?.announce?'Yes':'No')]).text); }
     if(cmd==='groupinfo'){ return reply(empireCard('GROUP INFO',['║ 🏷️ Name: '+(meta?.subject||'Unknown'),'║ 🆔 ID: '+from.split('@')[0],'║ 👥 Members: '+memCount,'║ 👑 Admins: '+admins.length,'║ 📅 Created: '+(meta?.creation?new Date(meta.creation*1000).toLocaleDateString():'Unknown')]).text); }
     if(cmd==='staff'){ return reply(empireCard('STAFF / ADMINS',['║ 👑 Admins: '+admins.length, ...admins.slice(0,10).map(a=>'║ • @'+String(a).split('@')[0])]).text,{mentions:admins}); }
-    if(cmd==='jid'){ return reply(empireCard('JID',['║ 🆔 Group JID: '+from,'║ 👤 Your JID: '+sender]).text); }
+    if(cmd==='jid'){
+  try{ console.log('JID DEBUG quoted=', JSON.stringify(m.quoted||null)?.slice(0,500), 'ctx=', JSON.stringify(m.message?.extendedTextMessage?.contextInfo||null)?.slice(0,800)); }catch(_){} let _ctxP = m.message?.extendedTextMessage?.contextInfo?.participant || null; let _target = (_ctxP && !_ctxP.includes('@g.us') && _ctxP !== from) ? _ctxP : sender; let _label = (_ctxP && _ctxP !== sender && _ctxP !== from) ? 'Replied User JID' : 'Your JID'; return reply(empireCard('JID',['║ 🆔 Group JID: '+from,'║ 👤 '+_label+': '+_target]).text); }
     if(cmd==='tagall'){ const all=members.map(p=>p.id); return reply(empireCard('TAGALL',['║ 📢 Tagged: '+all.length+' members','║ Everyone check!']).text,{mentions:all}); }
     if(cmd==='tag'){ return reply(empireCard('TAG',['║ 📢 '+(query||'Tagged')]).text,{mentions:members.map(p=>p.id)}); }
     if(cmd==='hidetag'){ return reply(empireCard('HIDETAG',['║ 👻 Hidden tag sent','║ 📩 '+(query||'Message')]).text,{mentions:members.map(p=>p.id)}); }
