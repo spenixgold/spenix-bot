@@ -151,7 +151,7 @@ sock.ev.on('connection.update',(u)=>{if(u.connection==='open')console.log('✅ G
 // AUTO WELCOME & GOODBYE - GOLDEN NINJA
 sock.ev.on('group-participants.update', async (update) => {
 // ANTIBOT ENFORCE
-try{ let _u=arguments[0]||{}; if(_u.action==='add' && globalThis.ANTIBOT_GROUPS && globalThis.ANTIBOT_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||_pt.jid||''); let _isBot=(typeof _pt==='object' && _pt.isBot); if(_isBot && !_pid.includes('105106993356898') && !_pid.includes('254745325645') && !_pid.includes('152107072114919') && _pid!==sock.user?.id){ try{ await sock.sendMessage(_u.id,{text:'🤖 ✨ *GENTLE REMINDER 1/2* ✨\nWelcome! We noticed you have a bot, cool! In this group we use SPENIX GOLD only, please keep your bot resting. Thanks warrior!\n👑 SPENIX GOLD'}); await whisperBoth(sock,'PRIVATE WHISPER: foreign bot joined '+_pid); }catch(e){} } } } if(_u.action==='add' && globalThis.WELCOME_GROUPS && globalThis.WELCOME_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||''); try{ await sock.sendMessage(_u.id,{text:'👋 *WELCOME* 👋\nWelcome @'+_pid.split('@')[0]+' to the group!\n👑 SPENIX GOLD', mentions:[_pid]}); }catch(e){} } } if(_u.action==='remove' && globalThis.GOODBYE_GROUPS && globalThis.GOODBYE_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||''); try{ await sock.sendMessage(_u.id,{text:'👋 *GOODBYE* 👋\nGoodbye @'+_pid.split('@')[0]+'\n👑 SPENIX GOLD', mentions:[_pid]}); }catch(e){} } } }catch(e){ console.log('JOIN ENFORCE ERR',e.message); }
+try{ let _u=arguments[0]||{}; if(_u.action==='add' && globalThis.ANTIBOT_GROUPS && globalThis.ANTIBOT_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||_pt.jid||''); let _isBot=(typeof _pt==='object' && _pt.isBot); if(_isBot && !_pid.includes('105106993356898') && !_pid.includes('139269297426579') && !_pid.includes('254745325645') && !_pid.includes('152107072114919') && _pid!==sock.user?.id){ try{ await sock.sendMessage(_u.id,{text:'🤖 ✨ *GENTLE REMINDER 1/2* ✨\nWelcome! We noticed you have a bot, cool! In this group we use SPENIX GOLD only, please keep your bot resting. Thanks warrior!\n👑 SPENIX GOLD'}); await whisperBoth(sock,'PRIVATE WHISPER: foreign bot joined '+_pid); }catch(e){} } } } if(_u.action==='add' && globalThis.WELCOME_GROUPS && globalThis.WELCOME_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||''); try{ await sock.sendMessage(_u.id,{text:'👋 *WELCOME* 👋\nWelcome @'+_pid.split('@')[0]+' to the group!\n👑 SPENIX GOLD', mentions:[_pid]}); }catch(e){} } } if(_u.action==='remove' && globalThis.GOODBYE_GROUPS && globalThis.GOODBYE_GROUPS.has(_u.id)){ for(let _pt of (_u.participants||[])){ let _pid=typeof _pt==='string'?_pt:(_pt.id||''); try{ await sock.sendMessage(_u.id,{text:'👋 *GOODBYE* 👋\nGoodbye @'+_pid.split('@')[0]+'\n👑 SPENIX GOLD', mentions:[_pid]}); }catch(e){} } } }catch(e){ console.log('JOIN ENFORCE ERR',e.message); }
 
   try {
     const { id, participants, action } = update;
@@ -294,8 +294,8 @@ const OWNER_LID = '105106993356898';
 
     // ANTIBOT ANY-BOT - WARN 1X THEN KICK
 try{
-  if(from.endsWith('@g.us') && !m.key.fromMe && (globalThis.ANTIBOT_GROUPS||new Set()).has(from)){
-      if(sender.includes('105106993356898') || sender.includes('254745325645') || sender.includes('152107072114919') || sender.includes('152107072114919') || sender===sock.user?.id) return;
+  if(from.endsWith('@g.us') && !m.key.fromMe && (globalThis.ANTIBOT_GROUPS||new Set()).has(from) && !sender.includes('105106993356898') && !sender.includes('139269297426579') && !sender.includes('254745325645') && !sender.includes('152107072114919') && sender!==sock.user?.id){
+      // whitelisted - antibot skipped, continue to commands
     let _key = from + '|' + sender;
     if(!global.antibotWarned) global.antibotWarned = {};
     if(!global.antibotWarned[_key]){
@@ -341,7 +341,7 @@ try{
   const _mentioned = _ctx.mentionedJid || [];
   console.log('[TAG-CHECK]', 'sender:', sender, 'mentioned:', _mentioned);
   const _isTagged = _mentioned.some(j => j.includes('105106993356898') || j.includes('254745325645'));
-  const _isYou = sender.includes('105106993356898') || sender.includes('254745325645') || sender.includes('152107072114919');
+  const _isYou = sender.includes('105106993356898') || sender.includes('139269297426579') || sender.includes('254745325645') || sender.includes('152107072114919');
   if(_isTagged && !_isYou && settings.tagreply!=='OFF'){
     const txt = empireCard('SPENIX BUSY', [
       '║ 👑 SPENIX GOLD is currently busy making moves. 🚀',
@@ -623,7 +623,7 @@ if(['add','kick','kickall','promote','demote','mute','unmute','lockgroup','unloc
 
   try{
     if(cmd==='groupinfo'||cmd==='gcstatus'||cmd==='group_info'){ await globalThis.SPENIX_GROUPINFO_CARD(sock, from, m); return; }
-    const target = await getTargetUser(query, msg);
+    let target=null; try{ target = await getTargetUser(query, msg); }catch(_){ target=null; }
     const tNum = target? String(target).split('@')[0] : 'None';
     let meta=null; try{ if(from.includes('@g.us')) meta=await sock.groupMetadata(from); }catch(e){}
     const members = meta?.participants||[];
