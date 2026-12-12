@@ -1,0 +1,530 @@
+╔═══◇⭐◇═══★
+    ★
+   ★★★
+  ★★★★★
+ ★★★★★★★
+    │
+🥷 GOLDEN NINJA V2 // ASI
+⚡ SUPER BOT • ULTRA FAST ⚡
+│ ⭐⭐ Owner: SPENIX GOLD ⭐⭐
+│ ⭐ Uptime: 0h 0m 0s⭐
+│ ⭐ Ping: 12ms ⭐
+│ ⭐ Version: V2 ASI ⭐
+│ ⭐ Commands: 298 ⭐
+│ ⭐ ASI: ACTIVE ⭐
+╚═══◇⭐◇═══★
+
+╔═══════════════★
+★ 💼 GOLD BIZ
+║ ◆ .business
+║ ◆ .catalog
+║ ◆ .price
+║ ◆ .order
+║ ◆ .ads
+║ ◆ .freebusiness
+║ ◆ .contact
+╠───────────────★
+★ 👑💎 ROYAL PREMIUM
+║ ◆ .premium
+║ ◆ .buy
+║ ◆ .businesspremium
+║ ◆ .setbotpp
+║ ◆ .autoreply
+║ ◆ .away
+║ ◆ .schedule
+║ ◆ .filter
+║ ◆ .persona
+║ ◆ .ghost
+╚═══════════════★
+
+╔═══════════════★
+★ 👑⚡ ROYAL CORE
+╠───────────────★
+║ ◆ .mode
+║ ◆ .settings
+║ ◆ .setprefix
+║ ◆ .delprefix
+║ ◆ .setpp
+║ ◆ .setbotbio
+║ ◆ .autobio
+║ ◆ .autostatus | .autostatusreact | .autostatusemoji
+║ ◆ .autotyping
+║ ◆ .autorecording
+║ ◆ .autoreact
+║ ◆ .anticall
+║ ◆ .antidelete
+║ ◆ .addsudo
+║ ◆ .delsudo
+║ ◆ .listsudo
+║ ◆ .block
+║ ◆ .unblock
+║ ◆ .ban
+║ ◆ .unban
+║ ◆ .save
+║ ◆ .chatbot
+║ ◆ .clearsession
+║ ◆ .cleartmp
+║ ◆ .pair
+║ ◆ .join
+║ ◆ .listgc
+║ ◆ .edit
+║ ◆ .forward
+║ ◆ .getprivacy
+║ ◆ .lastseen
+║ ◆ .mypp
+║ ◆ .mystatus
+║ ◆ .read
+║ ◆ .groupadd
+║ ◆ .privacy
+║ ◆ .public
+║ ◆ .self
+║ ◆ .broadcast
+║ ◆ .restart
+║ ◆ .shutdown
+║ ◆ .setbotname
+║ ◆ .setmenuimg
+║ ◆ .setfonts
+╚═══════════════★
+
+╔═══════════════★
+★ 🥷 GOLDEN CORE
+╠───────────────★
+║ ◆ .owner
+║ ◆ .ping
+║ ★ .status
+║ ◆ .alive
+║ ◆ .runtime
+║ ◆ .info
+║ ◆ .about
+║ ◆ .hello
+║ ◆ .uptime
+║ ◆ .time
+╚═══════════════★
+
+╔═══════════════★
+★ ⚜️ EMPIRE COMMAND 👑
+╠───────────────★
+║ ◆ .add
+║ ◆ .kick
+║ ◆ .kickall
+║ ◆ .promote
+║ ◆ .demote
+║ ◆ .mute
+║ ◆ .unmute
+║ ◆ .lockgroup
+║ ◆ .unlockgroup
+║ ◆ .revoke
+║ ◆ .grouplink
+║ ◆ .setname
+║ ◆ .setdesc
+║ ◆ .setgcpp
+║ ◆ .gcstatus
+║ ◆ .newgroup
+║ ◆ .leavegc
+║ ◆ .groupinfo
+║ ◆ .staff
+║ ◆ .jid
+║ ◆ .tagall
+║ ◆ .tag
+║ ◆ .hidetag
+║ ◆ .tagadmins
+║ ◆ .online
+║ ◆ .onlineusers
+║ ◆ .onlineadmins
+║ ◆ .welcome
+║ ◆ .goodbye
+║ ◆ .rules
+║ ◆ .poll
+║ ◆ .afk
+║ ◆ .antilink
+║ ◆ .antitag
+║ ◆ .antibot
+║ ◆ .antibadword
+║ ◆ .antispam
+║ ◆ .slowmode
+║ ◆ .warn
+║ ◆ .warnings
+║ ◆ .enable
+║ ◆ .disable
+║ ◆ .acceptall
+║ ◆ .rejectall
+║ ◆ .listrequest
+║ ◆ .linkinfo
+║ ◆ .checkwarn
+║ ◆ .resetwarn
+║ ◆ .tagnotadmin
+╚═══════════════★
+╔═══════════════★
+★ 🧠✨ MIND LAB
+╠───────────────★
+║ ◆ .ai
+║ ◆ .gpt
+║ ◆ .qwen
+║ ◆ .ask
+║ ◆ .imagine
+║ ◆ .flux
+║ ◆ .dalle
+║ ◆ .txt2video
+║ ◆ .sora
+║ ◆ .asi
+║ ◆ .chat
+║ ◆ .write
+║ ◆ .code
+║ ◆ .story
+║ ◆ .poem
+║ ◆ .jokeai
+║ ◆ .advice
+╚═══════════════★
+
+╔═══════════════★
+★ 📥⚡ MEDIA VAULT
+╠───────────────★
+║ ◆ .play
+║ ◆ .song
+║ ◆ .music
+║ ◆ .ytmp3
+║ ◆ .mp3
+║ ◆ .ytmp4
+║ ◆ .video
+║ ◆ .instagram
+║ ◆ .ig
+║ ◆ .tiktok
+║ ◆ .tt
+║ ◆ .facebook
+║ ◆ .fb
+║ ◆ .pinterest
+║ ◆ .anime
+║ ◆ .movie
+║ ◆ .apk
+║ ◆ .pixabay
+║ ◆ .gif
+║ ◆ .tourl
+║ ◆ .mediafire
+║ ◆ .xdown
+║ ◆ .ytdoc
+║ ◆ .ringtone
+║ ◆ .spotify
+╚═══════════════★
+
+╔═══════════════★
+★ 🎧🎶 SOUND WAVE
+╠───────────────★
+║ ◆ .bass
+║ ◆ .deep
+║ ◆ .blown
+║ ◆ .earrape
+║ ◆ .fast
+║ ◆ .slow
+║ ◆ .fat
+║ ◆ .squirrel
+║ ◆ .nightcore
+║ ◆ .robot
+║ ◆ .8d
+║ ◆ .echo
+║ ◆ .reverb
+║ ◆ .vibrato
+║ ◆ .tremolo
+║ ◆ .radio
+║ ◆ .alien
+║ ◆ .audiofx
+║ ◆ .tomp3
+║ ◆ .tts
+║ ◆ .reverse
+╚═══════════════★
+
+╔═══════════════★
+★ 🎨🖌️ ART STUDIO
+╠───────────────★
+║ ◆ .sticker
+║ ◆ .s
+║ ◆ .simage
+║ ◆ .toimg
+║ ◆ .removebg
+║ ◆ .upscale
+║ ◆ .take
+║ ◆ .attp
+║ ◆ .qc
+║ ◆ .emojimix
+║ ◆ .tgsticker
+║ ◆ .blur
+║ ◆ .meme
+║ ◆ .getpp
+║ ◆ .wasted
+║ ◆ .crop
+║ ◆ .circle
+║ ◆ .ttp
+║ ◆ .brat
+║ ◆ .tomp4
+╚═══════════════★
+╔═══════════════★
+★ 💎🪄 PIXEL FORGE
+╠───────────────★
+║ ◆ .fancy
+║ ◆ .gfx
+║ ◆ .gfx2
+║ ◆ .gfx3
+║ ◆ .gfx4
+║ ◆ .gfx5
+║ ◆ .gfx6
+║ ◆ .gfx7
+║ ◆ .gfx8
+║ ◆ .gfx9
+║ ◆ .gfx10
+║ ◆ .gfx11
+║ ◆ .gfx12
+║ ◆ .metallic
+║ ◆ .ice
+║ ◆ .snow
+║ ◆ .impressive
+║ ◆ .matrix
+║ ◆ .neon
+║ ◆ .light
+║ ◆ .devil
+║ ◆ .purple
+║ ◆ .thunder
+║ ◆ .leaves
+║ ◆ .hacker
+║ ◆ .fire
+║ ◆ .glow
+║ ◆ .avenger
+╚═══════════════★
+
+╔═══════════════★
+★ 🛠️⚙️ TOOL VAULT
+╠───────────────★
+║ ◆ .ss
+║ ◆ .ssweb
+║ ◆ .translate
+║ ◆ .tr
+║ ◆ .qrcode
+║ ◆ .qr
+║ ◆ .shorturl
+║ ◆ .calculator
+║ ◆ .calc
+║ ◆ .hash
+║ ◆ .base64
+║ ◆ .binary
+║ ◆ .encrypt
+║ ◆ .decrypt
+║ ◆ .timestamp
+║ ◆ .currency
+║ ◆ .crypto
+║ ◆ .weather
+║ ◆ .news
+║ ◆ .livescore
+║ ◆ .reminder
+║ ◆ .lyrics
+║ ◆ .count
+║ ◆ .reverse
+║ ◆ .case
+║ ◆ .age
+║ ◆ .vv
+║ ◆ .vv2
+║ ◆ .delete
+║ ◆ .savecontact
+║ ◆ .device
+║ ◆ .paste
+║ ◆ .fliptext
+║ ◆ .readmore
+║ ◆ .cpu
+║ ◆ .google
+║ ◆ .image
+║ ◆ .define
+║ ◆ .readqr
+╚═══════════════★
+
+╔═══════════════★
+★ 🎮🔥 PLAY ARENA
+╠───────────────★
+║ ◆ .trivia
+║ ◆ .scramble
+║ ◆ .wordle
+║ ◆ .hangman
+║ ◆ .guess
+║ ◆ .ttt
+║ ◆ .tictactoe
+║ ◆ .wyr
+║ ◆ .rps
+║ ◆ .slots
+║ ◆ .slot
+║ ◆ .truth
+║ ◆ .dare
+║ ◆ .dice
+║ ◆ .coinflip
+║ ◆ .8ball
+║ ◆ .riddle
+╚═══════════════★
+
+╔═══════════════★
+★ 😂🎭 KINGDOM FUN
+╠───────────────★
+║ ◆ .joke
+║ ◆ .joke2
+║ ◆ .fact
+║ ◆ .quote
+║ ◆ .compliment
+║ ◆ .insult
+║ ◆ .roast
+║ ◆ .flirt
+║ ◆ .ship
+║ ◆ .rizz
+║ ◆ .simp
+║ ◆ .shayari
+║ ◆ .goodnight
+║ ◆ .roseday
+║ ◆ .iloveyou
+║ ◆ .couplepp
+╚═══════════════★
+
+╔═══════════════★
+★ 💙🌙 ANIME HAVEN
+╠───────────────★
+║ ◆ .pokemon
+║ ◆ .pokepic
+║ ◆ .animepic
+║ ◆ .animewall
+║ ◆ .wallpaper
+║ ◆ .waifu
+╚═══════════════★
+
+╔═══════════════★
+★ 💰👑 GOLD VAULT
+╠───────────────★
+║ ◆ .balance
+║ ◆ .daily
+║ ◆ .work
+║ ◆ .rob
+║ ◆ .rank
+║ ◆ .leaderboard
+║ ◆ .money
+║ ◆ .golden
+║ ◆ .diamond
+║ ◆ .trophy
+║ ◆ .champion
+║ ◆ .legend
+║ ◆ .hero
+║ ◆ .ninja
+║ ◆ .warrior
+║ ◆ .boss
+║ ◆ .ceo
+╚═══════════════★
+
+╔═══════════════★
+★ ✨🙏 BLESSED HAVEN
+╠───────────────★
+║ ◆ .bible
+║ ◆ .quran
+║ ◆ .pray
+║ ◆ .blessed
+║ ◆ .grateful
+╚═══════════════★
+
+╔═══════════════★
+★ 🦢🌹 HEARTVERSE
+╠───────────────★
+║ ◆ .love
+║ ◆ .crush
+║ ◆ .sweet
+║ ◆ .cute
+║ ◆ .mom
+║ ◆ .dad
+║ ◆ .family
+╚═══════════════★
+
+╔═══════════════★
+★ 🇰🇪🏠 HOME
+╠───────────────★
+║ ◆ .kenya
+║ ◆ .nairobi
+║ ◆ .ugali
+║ ◆ .chapati
+║ ◆ .football
+╚═══════════════★
+
+╔═══════════════★
+★ 🌑 SHADOW SHINOBI 🥷
+╠───────────────★
+║ ◆ .getdp
+║ ◆ .rvo
+║ ◆ .stats
+║ ◆ .resetsettings
+║ ◆ .listbanned
+║ ◆ .checkban
+║ ◆ .listblocked
+║ ◆ .autotype
+║ ◆ .autorecord
+║ ◆ .autorecordtype
+║ ◆ .alwaysonline
+║ ◆ .autostatusview
+║ ◆ .autostatuslike
+║ ◆ .statusemoji
+║ ◆ .autoreactch
+║ ◆ .setdp
+║ ◆ .report
+╚═══════════════★
+
+╔═══════════════★
+★ 🥷 SHADOW GROUP 🥷
+╠───────────────★
+║ ◆ .disappear
+╚═══════════════★
+
+╔═══════════════★
+★ ⚔️ SHADOW TOOLS ⚔️
+╠───────────────★
+║ ◆ .webzip
+║ ◆ .pindl
+║ ◆ .toanime
+║ ◆ .editimg
+║ ◆ .fixerror
+║ ◆ .ppwa
+║ ◆ .pin
+║ ◆ .idch
+║ ◆ .trt
+║ ◆ .password
+║ ◆ .donate
+╚═══════════════★
+
+╔═══════════════★
+★ 👁️ SHADOW EYES 👁️
+╠───────────────★
+║ ◆ .wastalk
+║ ◆ .whatsappstalk
+║ ◆ .fbstalk
+║ ◆ .facebookstalk
+║ ◆ .numberstalk
+║ ◆ .numstalk
+║ ◆ .emailstalk
+║ ◆ .tgstalk
+║ ◆ .telegramstalk
+║ ◆ .twstalk
+║ ◆ .twitterstalk
+║ ◆ .xstalk
+║ ◆ .gitstalk
+║ ◆ .npmstalk
+║ ◆ .ttstalk
+║ ◆ .igstalk
+╚═══════════════★
+
+╔══════════════════════════★
+★ 👑 ABOUT US 👑
+╠══════════════════════════★
+║  🧠 ASI POWERED • NEXT-GEN
+║  🦁 BUILT BY A KING, FOR KINGS
+║
+║  👑 Creator: SPENIX GOLD
+║  🥷 Engine: GOLDEN NINJA V2 // ASI
+║  💎 Version: V2 ASI • 298+ CMDS
+║
+║  ✨ You didn't just open a bot...
+║  ✨ You entered the GOLDEN ERA.
+║
+║  🙏 ASANTE SANA, LEGEND!
+║  You choosing SPENIX-GOLD is
+║  the real GOLD. We see you,
+║  we appreciate you, we got you.
+║  Stay Golden. Stay Grinding.
+║  SPENIX GOLD IS KING 👑🦁
+╚══════════════════════════★
+
+💼 Type .bizhelp for Hidden Business Commands

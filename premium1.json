@@ -1,0 +1,22 @@
+{
+  "autoreply": {
+    "on": false,
+    "text": "Hello! SPENIX GOLD will reply soon 👑 Leave your message"
+  },
+  "away": {
+    "on": false,
+    "text": "",
+    "since": 0
+  },
+  "schedules": [],
+  "filters": {
+    "hi": "Hello! Welcome to SPENIX GOLD 👑"
+  },
+  "persona": {
+    "on": false,
+    "text": ""
+  },
+  "ghost": {
+    "on": false
+  }
+}

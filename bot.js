@@ -1505,7 +1505,7 @@ if(cmd==='self'){ if(!owner) return reply('❌ Owner only'); settings.mode='self
     let q = msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage;
     let imgMsg = msg?.message?.imageMessage || q?.imageMessage || q?.viewOnceMessage?.message?.imageMessage;
     if(!imgMsg){ return reply('❌ Reply to a photo + .setmenuimg'); }
-    let stream = await sock.downloadContentFromMessage(imgMsg,'image');
+    const { downloadContentFromMessage } = require('@whiskeysockets/baileys'); let stream = await downloadContentFromMessage(imgMsg,'image');
     let buf=[]; for await(let c of stream) buf.push(c);
     let data=Buffer.concat(buf);
     fs.writeFileSync('menu.jpg', data);
