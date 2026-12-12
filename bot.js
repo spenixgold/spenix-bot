@@ -2149,7 +2149,7 @@ if(cmd==='order'){ return reply(`🛒 *HOW TO ORDER*\n1. Type .catalog\n2. Choos
       await reply(`⏳ Downloading ${cmd}...`);
       const out = path.join(__dirname, `doc_${Date.now()}.mp4`);
       try {
-        await new Promise((res, rej) => exec(`yt-dlp -f "best[ext=mp4]/best" -o "${out}" "${_q}"`, (e) => e ? rej(e) : res()));
+        await new Promise((res, rej) => exec(`yt-dlp -f "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=720]+bestaudio/best[height<=720][ext=mp4]/best" --merge-output-format mp4 -o "${out}" "${_q}"`, (e) => e ? rej(e) : res()));
         const buf = fs.readFileSync(out);
         fs.unlinkSync(out);
         await sock.sendMessage(from, { document: buf, mimetype: 'video/mp4', fileName: `${cmd}.mp4` });
@@ -2172,7 +2172,7 @@ if(cmd==='order'){ return reply(`🛒 *HOW TO ORDER*\n1. Type .catalog\n2. Choos
       const runYtdlp = (url, isAudio = false) => {
         return new Promise((resolve, reject) => {
           const out = path.join(__dirname, `dl_${Date.now()}.${isAudio ? 'mp3' : 'mp4'}`);
-          const args = isAudio ? `-x --audio-format mp3 --audio-quality 0` : `-f "best[ext=mp4]/best"`;
+          const args = isAudio ? `-x --audio-format mp3 --audio-quality 0` : `-f "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=720]+bestaudio/best[height<=720][ext=mp4]/best" --merge-output-format mp4`;
           exec(`yt-dlp ${args} -o "${out}" "${url}"`, (err, stdout, stderr) => {
             if (err) return reject(new Error('yt-dlp failed'));
             try {
@@ -2188,7 +2188,33 @@ if(cmd==='order'){ return reply(`🛒 *HOW TO ORDER*\n1. Type .catalog\n2. Choos
       // ✅ YTMP4 / VIDEO (Keeping your working version, just ensuring it's here)
       if (['ytmp4', 'video'].includes(cmd)) {
         if(!_q) return reply(`Use: .${cmd} <name or link>`);
-        await reply('⏳ Fetching video (720p)...');
+                // ===== SEARCH FIRST (was missing) =====
+        const s = await ytsV(_q);
+        if(!s.videos || !s.videos.length) return reply('❌ No video found. Try again.');
+        const _dlUrl = s.videos[0].url;
+// ===== CARD + YT-DLP (REPLACES FETCHING) =====
+        try {
+          const _v = s.videos[0];
+          const _thumb = _v.thumbnail || ('https://i.ytimg.com/vi/' + _v.videoId + '/hqdefault.jpg');
+          const _views = _v.views ? (Number(_v.views)/1000000).toFixed(1) + 'M' : '0';
+          const _card = empireCard('GOLDEN NINJA VIDEO', [
+            '║ 🎬 *Media:* ' + _v.title,
+            '║ 📡 *Channel:* ' + (_v.author ? _v.author.name : 'Unknown'),
+            '║ ⏱️ *Length:* ' + (_v.timestamp || '0:00') + ' mins',
+            '║ 👁️ *Views:* ' + _views,
+            '║ 📅 *Year:* ' + (_v.ago || 'Unknown'),
+            '║ 🖥️ *Quality:* HD (720p)',
+            '║',
+            '║ ⏳ *STATUS:* _Extracting video stream..._',
+            '║ 🔗 *Link:* ' + _v.url
+          ]);
+          await sock.sendMessage(from, { image: { url: _thumb }, caption: _card.text }, { quoted: m });
+          const _buf = await runYtdlp(_dlUrl, false);
+          console.log('VIDEO DL SIZE', _buf.length);
+          if (_buf.length < 100000) throw new Error('too small');
+          await sock.sendMessage(from, { video: _buf, mimetype: 'video/mp4', caption: 'GOLDEN NINJA V2' }, { quoted: m });
+        } catch(e) { console.log('VIDEO FAIL', e.message); await reply('❌ Video failed. Try again.'); }
+        return;
         let url = _q;
         if(!url.startsWith('http')){ 
           const s = await ytsV(_q); 
@@ -2207,7 +2233,26 @@ if(cmd==='order'){ return reply(`🛒 *HOW TO ORDER*\n1. Type .catalog\n2. Choos
           const aStream = _yt.download(info, { quality: Quality.HighestAudio, filter: { hasAudio: true, hasVideo: false } });
           await new Promise((res, rej) => { const ws = fs.createWriteStream(tempAud); aStream.pipe(ws); ws.on('finish', res); ws.on('error', rej); });
           await new Promise((res, rej) => exec(`ffmpeg -y -i "${tempVid}" -i "${tempAud}" -c:v copy -c:a aac -preset ultrafast "${tempOut}"`, (e) => e ? rej(e) : res()));
-          await sock.sendMessage(from, { video: fs.readFileSync(tempOut), mimetype: 'video/mp4', caption: 'GOLDEN NINJA V2' });
+
+      const thumbUrl = v.thumbnail || (v.thumbnails && v.thumbnails[v.thumbnails.length - 1].url) || 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg';
+      const card = empireCard('GOLDEN NINJA VIDEO', [
+          '║ 🎬 *Media:* ' + v.title,
+          '║ 📡 *Channel:* ' + (v.channel || v.uploader),
+          '║ ⏱️ *Length:* ' + (v.duration || '0:00') + ' mins',
+          '║ 👁️ *Views:* ' + (v.view_count ? (v.view_count / 1000000).toFixed(1) + 'M' : '0'),
+          '║ 📅 *Year:* ' + (v.upload_date ? v.upload_date.substring(0,4) : 'Unknown'),
+          '║ 🖥️ *Quality:* HD (720p)',
+          '║',
+          '║ ⏳ *STATUS:* _Extracting video stream..._',
+          '║ 🔗 *Link:* ' + v.url
+      ]);
+      
+      await sock.sendMessage(from, { 
+          image: { url: thumbUrl }, 
+          caption: card.text 
+      }, { quoted: m });
+      
+      await sock.sendMessage(from, { video: fs.readFileSync(tempOut), mimetype: 'video/mp4', caption: '✅ Downloaded by GOLDEN NINJA' }, { quoted: m });
         } catch(e) { await reply('❌ Video failed.'); } finally {
           if(fs.existsSync(tempVid)) fs.unlinkSync(tempVid);
           if(fs.existsSync(tempAud)) fs.unlinkSync(tempAud);
@@ -2310,7 +2355,7 @@ if(cmd==='order'){ return reply(`🛒 *HOW TO ORDER*\n1. Type .catalog\n2. Choos
       const runYtdlp = (url, isAudio = false) => {
         return new Promise((resolve, reject) => {
           const out = path.join(__dirname, `dl_${Date.now()}.${isAudio ? 'mp3' : 'mp4'}`);
-          const args = isAudio ? `-x --audio-format mp3 --audio-quality 0` : `-f "best[ext=mp4]/best"`;
+          const args = isAudio ? `-x --audio-format mp3 --audio-quality 0` : `-f "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=720]+bestaudio/best[height<=720][ext=mp4]/best" --merge-output-format mp4`;
           exec(`yt-dlp ${args} -o "${out}" "${url}"`, (err, stdout, stderr) => {
             if (err) return reject(new Error('yt-dlp failed'));
             try {
@@ -2345,7 +2390,26 @@ if(cmd==='order'){ return reply(`🛒 *HOW TO ORDER*\n1. Type .catalog\n2. Choos
           const aStream = _yt.download(info, { quality: Quality.HighestAudio, filter: { hasAudio: true, hasVideo: false } });
           await new Promise((res, rej) => { const ws = fs.createWriteStream(tempAud); aStream.pipe(ws); ws.on('finish', res); ws.on('error', rej); });
           await new Promise((res, rej) => exec(`ffmpeg -y -i "${tempVid}" -i "${tempAud}" -c:v copy -c:a aac -preset ultrafast "${tempOut}"`, (e) => e ? rej(e) : res()));
-          await sock.sendMessage(from, { video: fs.readFileSync(tempOut), mimetype: 'video/mp4', caption: 'GOLDEN NINJA V2' });
+
+      const thumbUrl = v.thumbnail || (v.thumbnails && v.thumbnails[v.thumbnails.length - 1].url) || 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg';
+      const card = empireCard('GOLDEN NINJA VIDEO', [
+          '║ 🎬 *Media:* ' + v.title,
+          '║ 📡 *Channel:* ' + (v.channel || v.uploader),
+          '║ ⏱️ *Length:* ' + (v.duration || '0:00') + ' mins',
+          '║ 👁️ *Views:* ' + (v.view_count ? (v.view_count / 1000000).toFixed(1) + 'M' : '0'),
+          '║ 📅 *Year:* ' + (v.upload_date ? v.upload_date.substring(0,4) : 'Unknown'),
+          '║ 🖥️ *Quality:* HD (720p)',
+          '║',
+          '║ ⏳ *STATUS:* _Extracting video stream..._',
+          '║ 🔗 *Link:* ' + v.url
+      ]);
+      
+      await sock.sendMessage(from, { 
+          image: { url: thumbUrl }, 
+          caption: card.text 
+      }, { quoted: m });
+      
+      await sock.sendMessage(from, { video: fs.readFileSync(tempOut), mimetype: 'video/mp4', caption: '✅ Downloaded by GOLDEN NINJA' }, { quoted: m });
         } catch(e) { await reply('❌ Video failed.'); } finally {
           if(fs.existsSync(tempVid)) fs.unlinkSync(tempVid);
           if(fs.existsSync(tempAud)) fs.unlinkSync(tempAud);
@@ -2517,7 +2581,7 @@ if(['ytmp4','video','ytdoc','instagram','ig','tiktok','tt','facebook','fb','tour
         if(!url.startsWith('http')) { const s = await ytsV(_q); url = s.videos[0].url; }
         const out = path.join(__dirname, `dl_${Date.now()}.mp4`);
         const isAudio = ['ringtone','spotify'].includes(cmd);
-        const args = isAudio ? `-x --audio-format mp3 --audio-quality 0` : `-f "best[ext=mp4]/best"`;
+        const args = isAudio ? `-x --audio-format mp3 --audio-quality 0` : `-f "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=720]+bestaudio/best[height<=720][ext=mp4]/best" --merge-output-format mp4`;
         
         exec(`yt-dlp ${args} -o "${out}" "${url}"`, async (err) => {
           if (err || !fs.existsSync(out)) return reply('❌ Download failed.');
@@ -2634,7 +2698,7 @@ if(['ytmp4','video','ytdoc','instagram','ig','tiktok','tt','facebook','fb','tour
           
           const args = type === 'audio' 
             ? `-x --audio-format mp3 --audio-quality 0 ${extraArgs} -o "${out}" "${url}"` 
-            : `-f "best[ext=mp4]/best" ${extraArgs} -o "${out}" "${url}"`;
+            : `-f "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=720]+bestaudio/best[height<=720][ext=mp4]/best" --merge-output-format mp4 ${extraArgs} -o "${out}" "${url}"`;
           
           exec(`yt-dlp ${args}`, (err, stdout, stderr) => {
             if (err) return reject(new Error('yt-dlp failed: ' + stderr));
